@@ -2,20 +2,14 @@ package com.example.wardrobe_client.presentation.screens.outfits
 
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,6 +24,11 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
+import com.example.wardrobe_client.presentation.components.FilterBottomSheet
+import com.example.wardrobe_client.presentation.components.FilterButton
+import com.example.wardrobe_client.presentation.components.FilterChipRow
+import com.example.wardrobe_client.presentation.components.FilterSectionTitle
+import com.example.wardrobe_client.presentation.components.SearchField
 import com.example.wardrobe_client.presentation.navigation.Screen
 import com.example.wardrobe_client.presentation.theme.*
 
@@ -40,6 +39,8 @@ fun OutfitsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var searchQuery by remember { mutableStateOf("") }
+    var showFilterSheet by remember { mutableStateOf(false) }
+    var tempStyleId by remember { mutableStateOf<String?>(null) }
 
     Box(
         modifier = Modifier
@@ -64,45 +65,21 @@ fun OutfitsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 24.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(60.dp)
-                        .border(1.dp, ShugaiPlaceholder, RoundedCornerShape(30.dp))
-                        .padding(horizontal = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Search,
-                        contentDescription = null,
-                        tint = ShugaiPlaceholder,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    TextField(
-                        value = searchQuery,
-                        onValueChange = { searchQuery = it },
-                        placeholder = {
-                            Text(
-                                text = stringResource(R.string.search_placeholder),
-                                fontFamily = InterFont,
-                                fontSize = 20.sp,
-                                color = ShugaiPlaceholder
-                            )
-                        },
-                        singleLine = true,
-                        colors = TextFieldDefaults.colors(
-                            focusedContainerColor = Color.Transparent,
-                            unfocusedContainerColor = Color.Transparent,
-                            focusedIndicatorColor = Color.Transparent,
-                            unfocusedIndicatorColor = Color.Transparent,
-                            disabledIndicatorColor = Color.Transparent
-                        ),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
+                SearchField(
+                    value = searchQuery,
+                    onValueChange = {
+                        searchQuery = it
+                        viewModel.onSearchQuery(it)
+                    },
+                    modifier = Modifier.weight(1f)
+                )
+                FilterButton(onClick = {
+                    tempStyleId = uiState.selectedStyleId
+                    showFilterSheet = true
+                })
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -141,9 +118,6 @@ fun OutfitsScreen(
                     }
                 }
                 else -> {
-                    val filtered = uiState.outfits.filter { outfit ->
-                        searchQuery.isBlank() || (outfit.styleName?.contains(searchQuery, ignoreCase = true) == true)
-                    }
                     LazyVerticalGrid(
                         columns = GridCells.Fixed(2),
                         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 8.dp),
@@ -151,7 +125,7 @@ fun OutfitsScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         modifier = Modifier.fillMaxSize()
                     ) {
-                        items(filtered) { outfit ->
+                        items(uiState.filteredOutfits) { outfit ->
                             AsyncImage(
                                 model = outfit.coverUrl,
                                 contentDescription = outfit.styleName,
@@ -165,6 +139,30 @@ fun OutfitsScreen(
                             )
                         }
                     }
+                }
+            }
+        }
+
+        if (showFilterSheet) {
+            FilterBottomSheet(
+                onDismiss = { showFilterSheet = false },
+                onReset = {
+                    tempStyleId = null
+                    viewModel.clearFilters()
+                    showFilterSheet = false
+                },
+                onApply = {
+                    viewModel.onStyleFilter(tempStyleId)
+                    showFilterSheet = false
+                }
+            ) {
+                uiState.references?.let { refs ->
+                    FilterSectionTitle(stringResource(R.string.outfit_style_label))
+                    FilterChipRow(
+                        items = refs.styles,
+                        selectedId = tempStyleId,
+                        onSelect = { tempStyleId = it }
+                    )
                 }
             }
         }

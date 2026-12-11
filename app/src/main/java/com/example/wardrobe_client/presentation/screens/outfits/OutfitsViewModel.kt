@@ -3,6 +3,8 @@ package com.example.wardrobe_client.presentation.screens.outfits
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.wardrobe_client.domain.model.Outfit
+import com.example.wardrobe_client.domain.model.References
+import com.example.wardrobe_client.domain.usecase.GetReferencesUseCase
 import com.example.wardrobe_client.domain.usecase.outfit.GetOutfitsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,20 +15,35 @@ import javax.inject.Inject
 
 data class OutfitsUiState(
     val outfits: List<Outfit> = emptyList(),
+    val filteredOutfits: List<Outfit> = emptyList(),
+    val references: References? = null,
+    val searchQuery: String = "",
+    val selectedStyleId: String? = null,
     val isLoading: Boolean = false,
     val error: String? = null
 )
 
 @HiltViewModel
 class OutfitsViewModel @Inject constructor(
-    private val getOutfitsUseCase: GetOutfitsUseCase
+    private val getOutfitsUseCase: GetOutfitsUseCase,
+    private val getReferencesUseCase: GetReferencesUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(OutfitsUiState())
     val uiState: StateFlow<OutfitsUiState> = _uiState.asStateFlow()
 
     init {
+        loadReferences()
         loadOutfits()
+    }
+
+    private fun loadReferences() {
+        viewModelScope.launch {
+            getReferencesUseCase()
+                .onSuccess { references ->
+                    _uiState.value = _uiState.value.copy(references = references)
+                }
+        }
     }
 
     fun loadOutfits() {
@@ -35,6 +52,7 @@ class OutfitsViewModel @Inject constructor(
             getOutfitsUseCase()
                 .onSuccess { outfits ->
                     _uiState.value = _uiState.value.copy(isLoading = false, outfits = outfits)
+                    applyFilters()
                 }
                 .onFailure { error ->
                     _uiState.value = _uiState.value.copy(
@@ -43,5 +61,29 @@ class OutfitsViewModel @Inject constructor(
                     )
                 }
         }
+    }
+
+    fun onSearchQuery(query: String) {
+        _uiState.value = _uiState.value.copy(searchQuery = query)
+        applyFilters()
+    }
+
+    fun onStyleFilter(styleId: String?) {
+        _uiState.value = _uiState.value.copy(selectedStyleId = styleId)
+        applyFilters()
+    }
+
+    fun clearFilters() {
+        _uiState.value = _uiState.value.copy(selectedStyleId = null)
+        applyFilters()
+    }
+
+    private fun applyFilters() {
+        val state = _uiState.value
+        val query = state.searchQuery.lowercase().trim()
+        val filtered = state.outfits
+            .filter { state.selectedStyleId == null || it.styleId == state.selectedStyleId }
+            .filter { query.isEmpty() || it.styleName.lowercase().contains(query) }
+        _uiState.value = state.copy(filteredOutfits = filtered)
     }
 }
