@@ -43,6 +43,7 @@ import com.example.wardrobe_client.presentation.components.FilterChipRow
 import com.example.wardrobe_client.presentation.components.FilterGroupTitle
 import com.example.wardrobe_client.presentation.components.FilterSectionTitle
 import com.example.wardrobe_client.presentation.components.SearchField
+import com.example.wardrobe_client.presentation.components.clearFocusOnTap
 import com.example.wardrobe_client.presentation.navigation.Screen
 import com.example.wardrobe_client.presentation.theme.InterFont
 import com.example.wardrobe_client.presentation.theme.ShugaiBluePrimary
@@ -68,6 +69,7 @@ fun ClothingScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(ShugaiScreenBackground)
+            .clearFocusOnTap()
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             Spacer(modifier = Modifier.height(48.dp))
@@ -177,6 +179,14 @@ fun ClothingScreen(
                     viewModel.clearFilters()
                     showFilterSheet = false
                 },
+                showActions = tempCategoryId != null ||
+                        tempSeasonId != null ||
+                        tempMaterialId != null ||
+                        tempLabelId != null ||
+                        uiState.selectedCategoryId != null ||
+                        uiState.selectedSeasonId != null ||
+                        uiState.selectedMaterialId != null ||
+                        uiState.selectedLabelId != null,
                 onApply = {
                     viewModel.onCategoryFilter(tempCategoryId)
                     viewModel.onSeasonFilter(tempSeasonId)

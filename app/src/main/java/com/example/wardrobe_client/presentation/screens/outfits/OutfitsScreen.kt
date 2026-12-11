@@ -29,6 +29,7 @@ import com.example.wardrobe_client.presentation.components.FilterButton
 import com.example.wardrobe_client.presentation.components.FilterChipRow
 import com.example.wardrobe_client.presentation.components.FilterSectionTitle
 import com.example.wardrobe_client.presentation.components.SearchField
+import com.example.wardrobe_client.presentation.components.clearFocusOnTap
 import com.example.wardrobe_client.presentation.navigation.Screen
 import com.example.wardrobe_client.presentation.theme.*
 
@@ -46,6 +47,7 @@ fun OutfitsScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(ShugaiScreenBackground)
+            .clearFocusOnTap()
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             Spacer(modifier = Modifier.height(48.dp))
@@ -151,6 +153,7 @@ fun OutfitsScreen(
                     viewModel.clearFilters()
                     showFilterSheet = false
                 },
+                showActions = tempStyleId != null || uiState.selectedStyleId != null,
                 onApply = {
                     viewModel.onStyleFilter(tempStyleId)
                     showFilterSheet = false

@@ -1,6 +1,7 @@
 package com.example.wardrobe_client.presentation.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -35,8 +36,11 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -46,8 +50,14 @@ import com.example.wardrobe_client.domain.model.ReferenceItem
 import com.example.wardrobe_client.presentation.theme.InterFont
 import com.example.wardrobe_client.presentation.theme.ShugaiBluePrimary
 import com.example.wardrobe_client.presentation.theme.ShugaiPlaceholder
-import com.example.wardrobe_client.presentation.theme.ShugaiTextSecondary
 import com.example.wardrobe_client.presentation.theme.YauzaFont
+
+fun Modifier.clearFocusOnTap(): Modifier = composed {
+    val focusManager = LocalFocusManager.current
+    pointerInput(Unit) {
+        detectTapGestures { focusManager.clearFocus() }
+    }
+}
 
 @Composable
 fun SearchField(
@@ -98,12 +108,16 @@ fun FilterButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val focusManager = LocalFocusManager.current
     Box(
         modifier = modifier
             .size(60.dp)
             .clip(CircleShape)
             .border(1.dp, ShugaiBluePrimary, CircleShape)
-            .clickable { onClick() },
+            .clickable {
+                focusManager.clearFocus()
+                onClick()
+            },
         contentAlignment = Alignment.Center
     ) {
         Icon(
@@ -154,7 +168,7 @@ fun FilterSectionTitle(text: String) {
         text = text,
         fontFamily = YauzaFont,
         fontSize = 20.sp,
-        color = Color.Black,
+        color = ShugaiBluePrimary,
         modifier = Modifier.padding(horizontal = 24.dp)
     )
     Spacer(modifier = Modifier.height(8.dp))
@@ -166,7 +180,7 @@ fun FilterGroupTitle(text: String) {
         text = text,
         fontFamily = InterFont,
         fontSize = 14.sp,
-        color = ShugaiTextSecondary,
+        color = ShugaiBluePrimary,
         modifier = Modifier.padding(horizontal = 24.dp)
     )
     Spacer(modifier = Modifier.height(6.dp))
@@ -199,6 +213,7 @@ fun FilterBottomSheet(
     onDismiss: () -> Unit,
     onReset: () -> Unit,
     onApply: () -> Unit,
+    showActions: Boolean,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -243,48 +258,50 @@ fun FilterBottomSheet(
 
             content()
 
-            Spacer(modifier = Modifier.height(24.dp))
+            if (showActions) {
+                Spacer(modifier = Modifier.height(24.dp))
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Box(
+                Row(
                     modifier = Modifier
-                        .weight(1f)
-                        .height(51.dp)
-                        .clip(RoundedCornerShape(30.dp))
-                        .border(1.dp, ShugaiBluePrimary, RoundedCornerShape(30.dp))
-                        .clickable { onReset() },
-                    contentAlignment = Alignment.Center
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Text(
-                        text = stringResource(R.string.filter_reset),
-                        fontFamily = InterFont,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.W500,
-                        color = ShugaiBluePrimary
-                    )
-                }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(51.dp)
+                            .clip(RoundedCornerShape(30.dp))
+                            .border(1.dp, ShugaiBluePrimary, RoundedCornerShape(30.dp))
+                            .clickable { onReset() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = stringResource(R.string.filter_reset),
+                            fontFamily = InterFont,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.W500,
+                            color = ShugaiBluePrimary
+                        )
+                    }
 
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(51.dp)
-                        .clip(RoundedCornerShape(30.dp))
-                        .background(ShugaiBluePrimary)
-                        .clickable { onApply() },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = stringResource(R.string.onboarding_apply),
-                        fontFamily = InterFont,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.W500,
-                        color = Color.White
-                    )
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(51.dp)
+                            .clip(RoundedCornerShape(30.dp))
+                            .background(ShugaiBluePrimary)
+                            .clickable { onApply() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = stringResource(R.string.onboarding_apply),
+                            fontFamily = InterFont,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.W500,
+                            color = Color.White
+                        )
+                    }
                 }
             }
 
