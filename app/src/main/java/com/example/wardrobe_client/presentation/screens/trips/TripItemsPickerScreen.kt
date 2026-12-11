@@ -1,5 +1,6 @@
 package com.example.wardrobe_client.presentation.screens.trips
 
+import com.example.wardrobe_client.presentation.components.RoundIconButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -105,7 +106,8 @@ fun TripItemsPickerScreen(
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp, vertical = 16.dp)
                 .height(51.dp)
-                .background(ShugaiBluePrimary, RoundedCornerShape(30.dp))
+                .clip(RoundedCornerShape(30.dp))
+                .background(ShugaiBluePrimary)
                 .clickable {
                     navController.navigate(Screen.TripDetail.createRoute(viewModel.getTripId())) {
                         popUpTo(Screen.AddTrip.route) { inclusive = true }
@@ -126,20 +128,16 @@ fun TripItemsPickerScreen(
 
 @Composable
 private fun TripItemsPickerHeader(onBack: () -> Unit) {
-    Spacer(modifier = Modifier.height(48.dp))
+    Spacer(modifier = Modifier.height(40.dp))
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp),
+            .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(
+        RoundIconButton(
             imageVector = Icons.Default.ArrowBackIosNew,
-            contentDescription = null,
-            tint = ShugaiBluePrimary,
-            modifier = Modifier
-                .size(24.dp)
-                .clickable(onClick = onBack)
+            onClick = onBack
         )
         Text(
             text = stringResource(R.string.trip_picker_title),
@@ -150,7 +148,7 @@ private fun TripItemsPickerHeader(onBack: () -> Unit) {
             color = ShugaiBluePrimary,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
-        Spacer(modifier = Modifier.size(24.dp))
+        Spacer(modifier = Modifier.size(40.dp))
     }
 }
 

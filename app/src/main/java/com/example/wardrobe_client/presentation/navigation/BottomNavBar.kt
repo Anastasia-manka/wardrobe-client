@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -51,12 +52,10 @@ fun BottomNavBar(navController: NavController) {
         ) {
             bottomNavItems.forEach { item ->
                 val isSelected = currentRoute == item.route
-                Icon(
-                    imageVector = item.icon,
-                    contentDescription = item.labelRu,
-                    tint = Color.White.copy(alpha = if (isSelected) 1f else 0.6f),
+                Box(
                     modifier = Modifier
-                        .size(24.dp)
+                        .size(48.dp)
+                        .clip(CircleShape)
                         .clickable {
                             navController.navigate(item.route) {
                                 popUpTo(navController.graph.startDestinationId) {
@@ -65,8 +64,16 @@ fun BottomNavBar(navController: NavController) {
                                 launchSingleTop = true
                                 restoreState = true
                             }
-                        }
-                )
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = item.icon,
+                        contentDescription = item.labelRu,
+                        tint = Color.White.copy(alpha = if (isSelected) 1f else 0.6f),
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
             }
         }
     }

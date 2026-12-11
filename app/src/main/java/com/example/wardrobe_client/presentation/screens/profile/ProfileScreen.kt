@@ -1,5 +1,6 @@
 package com.example.wardrobe_client.presentation.screens.profile
 
+import com.example.wardrobe_client.presentation.components.RoundIconButton
 import android.content.Intent
 import android.net.Uri
 import androidx.appcompat.app.AppCompatDelegate
@@ -92,13 +93,11 @@ fun ProfileScreen(
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(modifier = Modifier.fillMaxWidth()) {
-                        Icon(
+                        RoundIconButton(
                             imageVector = Icons.Default.Close,
-                            contentDescription = null,
-                            modifier = Modifier
-                                .size(24.dp)
-                                .align(Alignment.CenterEnd)
-                                .clickable { viewModel.hideDeleteDialog() }
+                            onClick = { viewModel.hideDeleteDialog() },
+                            tint = Color.Black,
+                            modifier = Modifier.align(Alignment.CenterEnd)
                         )
                     }
 

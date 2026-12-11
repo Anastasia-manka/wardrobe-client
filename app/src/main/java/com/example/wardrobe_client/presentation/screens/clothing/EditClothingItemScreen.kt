@@ -1,5 +1,7 @@
 package com.example.wardrobe_client.presentation.screens.clothing
 
+import com.example.wardrobe_client.presentation.components.clearFocusOnTap
+import com.example.wardrobe_client.presentation.components.RoundIconButton
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -65,23 +67,21 @@ fun EditClothingItemScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(ShugaiScreenBackground)
+            .clearFocusOnTap()
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .statusBarsPadding()
-                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
+                RoundIconButton(
                     imageVector = Icons.Default.ArrowBackIosNew,
-                    contentDescription = null,
-                    tint = ShugaiBluePrimary,
-                    modifier = Modifier
-                        .size(24.dp)
-                        .clickable { navController.popBackStack() }
+                    onClick = { navController.popBackStack() },
+                    tint = ShugaiBluePrimary
                 )
                 Text(
                     text = stringResource(R.string.clothing_edit_title),
@@ -90,7 +90,7 @@ fun EditClothingItemScreen(
                     fontWeight = FontWeight.W400,
                     color = ShugaiBluePrimary
                 )
-                Spacer(modifier = Modifier.size(24.dp))
+                Spacer(modifier = Modifier.size(40.dp))
             }
 
             Column(

@@ -1,5 +1,8 @@
 package com.example.wardrobe_client.presentation.screens.trips
 
+import com.example.wardrobe_client.presentation.components.clearFocusOnTap
+import androidx.compose.ui.draw.clip
+import com.example.wardrobe_client.presentation.components.RoundIconButton
 import android.app.DatePickerDialog
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -83,7 +86,7 @@ fun AddTripScreen(
             }
         }
     }
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().clearFocusOnTap()) {
         Image(
             painter = painterResource(R.drawable.ic_flowers_3),
             contentDescription = null,
@@ -197,7 +200,8 @@ fun AddTripScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(51.dp)
-                            .background(ShugaiBluePrimary, RoundedCornerShape(30.dp))
+                            .clip(RoundedCornerShape(30.dp))
+                            .background(ShugaiBluePrimary)
                             .clickable { viewModel.save(context) },
                         contentAlignment = Alignment.Center
                     ) {
@@ -217,20 +221,16 @@ fun AddTripScreen(
 
 @Composable
 private fun AddTripHeader(onBack: () -> Unit) {
-    Spacer(modifier = Modifier.height(48.dp))
+    Spacer(modifier = Modifier.height(40.dp))
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp),
+            .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(
+        RoundIconButton(
             imageVector = Icons.Default.ArrowBackIosNew,
-            contentDescription = null,
-            tint = ShugaiBluePrimary,
-            modifier = Modifier
-                .size(24.dp)
-                .clickable(onClick = onBack)
+            onClick = onBack
         )
         Text(
             text = stringResource(R.string.add_trip_title),
@@ -241,7 +241,7 @@ private fun AddTripHeader(onBack: () -> Unit) {
             color = ShugaiBluePrimary,
             textAlign = TextAlign.Center
         )
-        Spacer(modifier = Modifier.size(24.dp))
+        Spacer(modifier = Modifier.size(40.dp))
     }
     Spacer(modifier = Modifier.height(8.dp))
 }
@@ -301,8 +301,9 @@ private fun TripDateField(
         modifier = Modifier
             .fillMaxWidth()
             .height(51.dp)
+            .clip(RoundedCornerShape(30.dp))
             .border(1.5.dp, Color(0xFFD9D9D9), RoundedCornerShape(30.dp))
-            .background(Color.White, RoundedCornerShape(30.dp))
+            .background(Color.White)
             .clickable { datePicker.show() }
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -338,8 +339,9 @@ private fun TripDropdownField(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(51.dp)
+                .clip(RoundedCornerShape(30.dp))
                 .border(1.5.dp, Color(0xFFD9D9D9), RoundedCornerShape(30.dp))
-                .background(Color.White, RoundedCornerShape(30.dp))
+                .background(Color.White)
                 .clickable { expanded = true }
                 .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -393,14 +395,12 @@ private fun ActivityChip(
 ) {
     Box(
         modifier = Modifier
+            .clip(RoundedCornerShape(30.dp))
             .border(
                 BorderStroke(1.dp, if (selected) ShugaiBluePrimary else Color(0xFFB4B0B0)),
                 RoundedCornerShape(30.dp)
             )
-            .background(
-                if (selected) ShugaiBluePrimary else Color.White,
-                RoundedCornerShape(30.dp)
-            )
+            .background(if (selected) ShugaiBluePrimary else Color.White)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {

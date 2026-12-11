@@ -1,5 +1,6 @@
 package com.example.wardrobe_client.presentation.screens.outfits
 
+import com.example.wardrobe_client.presentation.components.RoundIconButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -103,13 +104,10 @@ fun OutfitDetailScreen(
                             modifier = Modifier.weight(1f),
                             textAlign = TextAlign.Center
                         )
-                        Icon(
+                        RoundIconButton(
                             imageVector = Icons.Default.Close,
-                            contentDescription = null,
-                            tint = ShugaiBluePrimary,
-                            modifier = Modifier
-                                .size(24.dp)
-                                .clickable { showMenu = false }
+                            onClick = { showMenu = false },
+                            tint = ShugaiBluePrimary
                         )
                     }
 
@@ -204,17 +202,14 @@ fun OutfitDetailScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .statusBarsPadding()
-                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
+                RoundIconButton(
                     imageVector = Icons.Default.ArrowBackIosNew,
-                    contentDescription = null,
-                    tint = ShugaiBluePrimary,
-                    modifier = Modifier
-                        .size(24.dp)
-                        .clickable { navController.popBackStack() }
+                    onClick = { navController.popBackStack() },
+                    tint = ShugaiBluePrimary
                 )
                 Text(
                     text = stringResource(R.string.outfit_title),
@@ -223,13 +218,10 @@ fun OutfitDetailScreen(
                     fontWeight = FontWeight.W400,
                     color = ShugaiBluePrimary
                 )
-                Icon(
+                RoundIconButton(
                     imageVector = Icons.Default.MoreVert,
-                    contentDescription = null,
-                    tint = ShugaiBluePrimary,
-                    modifier = Modifier
-                        .size(24.dp)
-                        .clickable { showMenu = true }
+                    onClick = { showMenu = true },
+                    tint = ShugaiBluePrimary
                 )
             }
 

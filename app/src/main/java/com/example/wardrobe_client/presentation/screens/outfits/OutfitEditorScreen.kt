@@ -1,5 +1,7 @@
 package com.example.wardrobe_client.presentation.screens.outfits
 
+import com.example.wardrobe_client.presentation.components.RoundIconButton
+import androidx.compose.foundation.shape.CircleShape
 import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -65,17 +67,14 @@ fun OutfitEditorScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .statusBarsPadding()
-                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
+                RoundIconButton(
                     imageVector = Icons.Default.ArrowBackIosNew,
-                    contentDescription = null,
-                    tint = ShugaiBluePrimary,
-                    modifier = Modifier
-                        .size(24.dp)
-                        .clickable { navController.popBackStack() }
+                    onClick = { navController.popBackStack() },
+                    tint = ShugaiBluePrimary
                 )
                 Text(
                     text = if (viewModel.isEditMode) stringResource(R.string.outfit_editor_title_edit) else stringResource(R.string.outfit_editor_title_new),
@@ -84,7 +83,7 @@ fun OutfitEditorScreen(
                     fontWeight = FontWeight.W400,
                     color = ShugaiBluePrimary
                 )
-                Spacer(modifier = Modifier.size(24.dp))
+                Spacer(modifier = Modifier.size(40.dp))
             }
 
             Box(
@@ -134,6 +133,7 @@ fun OutfitEditorScreen(
                             modifier = Modifier
                                 .size(20.dp)
                                 .align(Alignment.TopEnd)
+                                .clip(CircleShape)
                                 .background(ShugaiBluePrimary, RoundedCornerShape(10.dp))
                                 .clickable { viewModel.removeItemFromCanvas(index) }
                         )

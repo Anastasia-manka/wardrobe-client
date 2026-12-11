@@ -1,5 +1,6 @@
 package com.example.wardrobe_client.presentation.screens.clothing
 
+import com.example.wardrobe_client.presentation.components.RoundIconButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -76,17 +77,14 @@ fun ItemFieldPickerScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .statusBarsPadding()
-                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
+                RoundIconButton(
                     imageVector = Icons.Default.ArrowBackIosNew,
-                    contentDescription = null,
-                    tint = ShugaiBluePrimary,
-                    modifier = Modifier
-                        .size(24.dp)
-                        .clickable { onBack() }
+                    onClick = { onBack() },
+                    tint = ShugaiBluePrimary
                 )
                 Text(
                     text = title,
@@ -95,7 +93,7 @@ fun ItemFieldPickerScreen(
                     fontWeight = FontWeight.W400,
                     color = ShugaiBluePrimary
                 )
-                Spacer(modifier = Modifier.size(24.dp))
+                Spacer(modifier = Modifier.size(40.dp))
             }
 
             if (isLoading) {

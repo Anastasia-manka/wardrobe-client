@@ -1,5 +1,6 @@
 package com.example.wardrobe_client.presentation.screens.clothing
 
+import com.example.wardrobe_client.presentation.components.RoundIconButton
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -86,16 +87,13 @@ fun SwipeCompatibilityScreen(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 16.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
-            Icon(
+            RoundIconButton(
                 imageVector = Icons.Default.ArrowBackIosNew,
-                contentDescription = null,
+                onClick = { navController.popBackStack() },
                 tint = ShugaiBluePrimary,
-                modifier = Modifier
-                    .size(24.dp)
-                    .align(Alignment.CenterStart)
-                    .clickable { navController.popBackStack() }
+                modifier = Modifier.align(Alignment.CenterStart)
             )
             Text(
                 text = stringResource(R.string.clothing_wear_with),

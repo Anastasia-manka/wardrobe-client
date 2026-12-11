@@ -1,6 +1,7 @@
 package com.example.wardrobe_client.presentation.screens.trips
 
 
+import com.example.wardrobe_client.presentation.components.RoundIconButton
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -245,7 +246,8 @@ fun TripDetailScreen(
                         .fillMaxWidth()
                         .padding(horizontal = 24.dp, vertical = 16.dp)
                         .height(51.dp)
-                        .background(ShugaiBluePrimary, RoundedCornerShape(30.dp))
+                        .clip(RoundedCornerShape(30.dp))
+                        .background(ShugaiBluePrimary)
                         .clickable {
                             navController.navigate(Screen.TripItemsPicker.createRoute(trip.id))
                         },
@@ -296,20 +298,16 @@ private fun TripDetailHeader(
     onBack: () -> Unit,
     onDelete: () -> Unit
 ) {
-    Spacer(modifier = Modifier.height(48.dp))
+    Spacer(modifier = Modifier.height(40.dp))
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp),
+            .padding(start = 16.dp, end = 24.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(
+        RoundIconButton(
             imageVector = Icons.Default.ArrowBackIosNew,
-            contentDescription = null,
-            tint = ShugaiBluePrimary,
-            modifier = Modifier
-                .size(24.dp)
-                .clickable(onClick = onBack)
+            onClick = onBack
         )
         Text(
             text = title,
@@ -323,6 +321,7 @@ private fun TripDetailHeader(
         Box(
             modifier = Modifier
                 .size(36.dp)
+                .clip(CircleShape)
                 .background(Color.White, CircleShape)
                 .border(1.dp, Color(0xFF8B8B8B), CircleShape)
                 .clickable(onClick = onDelete),

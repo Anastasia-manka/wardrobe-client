@@ -113,6 +113,7 @@ fun VisualSearchScreen(
                     modifier = Modifier
                         .weight(1f)
                         .height(60.dp)
+                        .clip(RoundedCornerShape(30.dp))
                         .border(1.dp, ShugaiBluePrimary, RoundedCornerShape(30.dp))
                         .clickable { galleryLauncher.launch("image/*") },
                     contentAlignment = Alignment.Center

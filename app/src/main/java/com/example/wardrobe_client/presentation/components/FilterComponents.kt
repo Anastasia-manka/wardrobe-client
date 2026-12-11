@@ -231,11 +231,11 @@ fun FilterBottomSheet(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp),
+                    .padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Spacer(modifier = Modifier.width(24.dp))
+                Spacer(modifier = Modifier.width(40.dp))
                 Text(
                     text = stringResource(R.string.filter_title),
                     fontFamily = YauzaFont,
@@ -243,14 +243,9 @@ fun FilterBottomSheet(
                     fontWeight = FontWeight.W400,
                     color = ShugaiBluePrimary
                 )
-                Icon(
+                RoundIconButton(
                     imageVector = Icons.Default.Close,
-                    contentDescription = null,
-                    tint = ShugaiBluePrimary,
-                    modifier = Modifier
-                        .size(24.dp)
-                        .clip(CircleShape)
-                        .clickable { onDismiss() }
+                    onClick = onDismiss
                 )
             }
 

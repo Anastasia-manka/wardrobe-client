@@ -1,6 +1,8 @@
 package com.example.wardrobe_client.presentation.screens.clothing
 
 
+import com.example.wardrobe_client.presentation.components.clearFocusOnTap
+import com.example.wardrobe_client.presentation.components.RoundIconButton
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -18,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -148,13 +152,10 @@ fun ClothingItemDetailScreen(
                             modifier = Modifier.weight(1f),
                             textAlign = TextAlign.Center
                         )
-                        Icon(
+                        RoundIconButton(
                             imageVector = Icons.Default.Close,
-                            contentDescription = null,
-                            tint = ShugaiBluePrimary,
-                            modifier = Modifier
-                                .size(24.dp)
-                                .clickable { showMenu = false }
+                            onClick = { showMenu = false },
+                            tint = ShugaiBluePrimary
                         )
                     }
 
@@ -235,6 +236,7 @@ fun ClothingItemDetailScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(ShugaiScreenBackground)
+            .clearFocusOnTap()
     ) {
 
 
@@ -243,26 +245,38 @@ fun ClothingItemDetailScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .statusBarsPadding()
-                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.Default.ArrowBackIosNew,
-                    contentDescription = null,
-                    tint = ShugaiBluePrimary,
+                Box(
                     modifier = Modifier
-                        .size(24.dp)
-                        .clickable { navController.popBackStack() }
-                )
-                Icon(
-                    imageVector = Icons.Default.MoreVert,
-                    contentDescription = null,
-                    tint = ShugaiBluePrimary,
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .clickable { navController.popBackStack() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.ArrowBackIosNew,
+                        contentDescription = null,
+                        tint = ShugaiBluePrimary,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+                Box(
                     modifier = Modifier
-                        .size(24.dp)
-                        .clickable { showMenu = true }
-                )
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .clickable { showMenu = true },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.MoreVert,
+                        contentDescription = null,
+                        tint = ShugaiBluePrimary,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
             }
 
             AsyncImage(
@@ -288,10 +302,15 @@ fun ClothingItemDetailScreen(
                 tabs.forEachIndexed { index, tab ->
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.clickable { selectedTab = index }
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable { selectedTab = index }
+                            .padding(vertical = 4.dp)
                     ) {
                         Text(
                             text = tab,
+                            maxLines = 1,
+                            softWrap = false,
                             fontFamily = YauzaFont,
                             fontSize = 20.sp,
                             fontWeight = FontWeight.W400,
@@ -445,13 +464,14 @@ private fun DetailsTab(
             item.labels.joinToString(", ") { it.name }
         }
 
+        val openLabels = {
+            viewModel.startEditing()
+            navController.navigate(Screen.ItemLabelsPicker.createRoute(item.id))
+        }
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable {
-                    viewModel.startEditing()
-                    navController.navigate(Screen.ItemLabelsPicker.createRoute(item.id))
-                }
                 .padding(vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
@@ -467,12 +487,7 @@ private fun DetailsTab(
                     fontWeight = FontWeight.W500,
                     color = ShugaiPlaceholder
                 )
-                Icon(
-                    imageVector = Icons.Default.ArrowForwardIos,
-                    contentDescription = null,
-                    tint = ShugaiBluePrimary,
-                    modifier = Modifier.size(16.dp)
-                )
+                ForwardArrowButton(onClick = openLabels)
             }
             if (labelNames.isNotEmpty()) {
                 FlowRow(
@@ -482,11 +497,13 @@ private fun DetailsTab(
                     labelNames.split(", ").forEach { label ->
                         Box(
                             modifier = Modifier
+                                .clip(RoundedCornerShape(30.dp))
                                 .border(
                                     width = 1.dp,
                                     color = Color(0xFFD9D9D9),
                                     shape = RoundedCornerShape(30.dp)
                                 )
+                                .clickable { openLabels() }
                                 .padding(horizontal = 12.dp, vertical = 6.dp)
                         ) {
                             Text(
@@ -606,7 +623,6 @@ private fun DetailRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onClick() }
             .padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
@@ -624,11 +640,13 @@ private fun DetailRow(
         ) {
             Box(
                 modifier = Modifier
+                    .clip(RoundedCornerShape(30.dp))
                     .border(
                         width = 1.dp,
                         color = Color(0xFFD9D9D9),
                         shape = RoundedCornerShape(30.dp)
                     )
+                    .clickable { onClick() }
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
                 Text(
@@ -639,13 +657,27 @@ private fun DetailRow(
                     color = Color.Black
                 )
             }
-            Icon(
-                imageVector = Icons.Default.ArrowForwardIos,
-                contentDescription = null,
-                tint = ShugaiBluePrimary,
-                modifier = Modifier.size(16.dp)
-            )
+            ForwardArrowButton(onClick = onClick)
         }
+    }
+}
+
+@Composable
+private fun ForwardArrowButton(onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .offset(x = 12.dp)
+            .size(40.dp)
+            .clip(CircleShape)
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = Icons.Default.ArrowForwardIos,
+            contentDescription = null,
+            tint = ShugaiBluePrimary,
+            modifier = Modifier.size(16.dp)
+        )
     }
 }
 
@@ -687,6 +719,7 @@ private fun SeasonRow(
                             color = if (isSelected) ShugaiBluePrimary else Color.Transparent,
                             shape = RoundedCornerShape(30.dp)
                         )
+                        .clip(RoundedCornerShape(30.dp))
                         .clickable { onToggle(season.id) }
                         .padding(horizontal = 16.dp, vertical = 8.dp)
                 ) {
