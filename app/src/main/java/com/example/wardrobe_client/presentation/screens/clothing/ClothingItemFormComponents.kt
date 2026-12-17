@@ -10,15 +10,21 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddAPhoto
 import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.ArrowForwardIos
 import androidx.compose.material.icons.filled.Photo
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import com.example.wardrobe_client.R
@@ -165,39 +171,42 @@ fun AddItemSelectorField(
     label: String,
     value: String?,
     placeholder: String,
-    required: Boolean = false,
     onClick: () -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
-            text = if (required) "$label *" else label,
+            text = label,
             fontSize = 12.sp,
             fontWeight = FontWeight.W500,
-            color = ShugaiPlaceholder,
+            color = ShugaiBluePrimary,
             fontFamily = InterFont
         )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
-                .background(ShugaiInputBg)
+                .height(51.dp)
+                .clip(RoundedCornerShape(30.dp))
+                .border(1.5.dp, Color(0xFFD9D9D9), RoundedCornerShape(30.dp))
+                .background(Color.White)
                 .clickable(onClick = onClick)
-                .padding(horizontal = 14.dp, vertical = 14.dp),
+                .padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = value ?: placeholder,
-                fontSize = 14.sp,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Medium,
                 fontFamily = InterFont,
-                color = if (value != null) ShugaiTextPrimary else ShugaiPlaceholder,
+                color = if (value != null) ShugaiTextPrimary else Color(0xFF8B8B8B),
+                maxLines = 1,
                 modifier = Modifier.weight(1f)
             )
             Icon(
-                imageVector = Icons.Default.KeyboardArrowDown,
+                imageVector = Icons.Default.ArrowForwardIos,
                 contentDescription = null,
-                tint = ShugaiPlaceholder,
-                modifier = Modifier.size(20.dp)
+                tint = Color(0xFF8B8B8B),
+                modifier = Modifier.size(16.dp)
             )
         }
     }
@@ -211,38 +220,53 @@ fun AddItemTextField(
     onValueChange: (String) -> Unit,
     minLines: Int = 1
 ) {
+    val multiline = minLines > 1
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(if (multiline) 20.dp else 30.dp)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
             text = label,
             fontSize = 12.sp,
             fontWeight = FontWeight.W500,
-            color = ShugaiPlaceholder,
+            color = ShugaiBluePrimary,
             fontFamily = InterFont
         )
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
             minLines = minLines,
+            singleLine = !multiline,
             textStyle = TextStyle(
                 fontFamily = InterFont,
-                fontSize = 14.sp,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Medium,
                 color = ShugaiTextPrimary
             ),
+            cursorBrush = SolidColor(ShugaiBluePrimary),
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
-                .background(ShugaiInputBg)
-                .padding(horizontal = 14.dp, vertical = 14.dp),
+                .then(if (multiline) Modifier else Modifier.height(51.dp))
+                .onFocusChanged { focused = it.isFocused }
+                .clip(shape)
+                .border(1.5.dp, if (focused) ShugaiBluePrimary else Color(0xFFD9D9D9), shape)
+                .background(Color.White)
+                .padding(horizontal = 16.dp, vertical = if (multiline) 14.dp else 0.dp),
             decorationBox = { innerTextField ->
-                if (value.isEmpty()) {
-                    Text(
-                        text = placeholder,
-                        fontFamily = InterFont,
-                        fontSize = 14.sp,
-                        color = ShugaiPlaceholder
-                    )
+                Box(
+                    modifier = if (multiline) Modifier.fillMaxWidth() else Modifier.fillMaxSize(),
+                    contentAlignment = if (multiline) Alignment.TopStart else Alignment.CenterStart
+                ) {
+                    if (value.isEmpty()) {
+                        Text(
+                            text = placeholder,
+                            fontFamily = InterFont,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Color(0xFF8B8B8B)
+                        )
+                    }
+                    innerTextField()
                 }
-                innerTextField()
             }
         )
     }

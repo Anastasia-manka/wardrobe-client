@@ -69,7 +69,7 @@ fun EditClothingItemScreen(
             .background(ShugaiScreenBackground)
             .clearFocusOnTap()
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize().imePadding()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -118,7 +118,6 @@ fun EditClothingItemScreen(
                     label = stringResource(R.string.clothing_category_label),
                     value = selectedCategory?.name,
                     placeholder = stringResource(R.string.clothing_category_placeholder),
-                    required = true,
                     onClick = { showCategoryPicker = true }
                 )
 

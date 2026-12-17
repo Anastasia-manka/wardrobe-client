@@ -87,7 +87,7 @@ fun ItemFieldPickerScreen(
                     tint = ShugaiBluePrimary
                 )
                 Text(
-                    text = title,
+                    text = title.uppercase(),
                     fontFamily = YauzaFont,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.W400,
@@ -110,11 +110,11 @@ fun ItemFieldPickerScreen(
                         if (group != null) {
                             item {
                                 Text(
-                                    text = group,
+                                    text = group.uppercase(),
                                     fontFamily = YauzaFont,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.W400,
-                                    color = ShugaiPlaceholder,
+                                    color = ShugaiBluePrimary,
                                     modifier = Modifier.padding(top = 16.dp, bottom = 4.dp)
                                 )
                             }

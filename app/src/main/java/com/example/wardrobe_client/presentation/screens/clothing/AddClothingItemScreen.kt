@@ -89,7 +89,7 @@ fun AddClothingItemScreen(
             .background(ShugaiScreenBackground)
             .clearFocusOnTap()
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize().imePadding()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -147,7 +147,6 @@ fun AddClothingItemScreen(
                     label = stringResource(R.string.clothing_category_label),
                     value = selectedCategory?.name,
                     placeholder = stringResource(R.string.clothing_category_placeholder),
-                    required = true,
                     onClick = { showCategoryPicker = true }
                 )
 
@@ -157,7 +156,6 @@ fun AddClothingItemScreen(
                     label = stringResource(R.string.clothing_season_label),
                     value = selectedSeason?.name,
                     placeholder = stringResource(R.string.clothing_season_placeholder),
-                    required = true,
                     onClick = { showSeasonPicker = true }
                 )
 
@@ -168,7 +166,6 @@ fun AddClothingItemScreen(
                     label = stringResource(R.string.clothing_color_label),
                     value = selectedColor?.name,
                     placeholder = stringResource(R.string.clothing_color_placeholder),
-                    required = true,
                     onClick = { showColorPicker = true }
                 )
 
@@ -178,7 +175,6 @@ fun AddClothingItemScreen(
                     label = stringResource(R.string.clothing_material_label),
                     value = selectedMaterial?.name,
                     placeholder = stringResource(R.string.clothing_material_placeholder),
-                    required = true,
                     onClick = { showMaterialPicker = true }
                 )
 
