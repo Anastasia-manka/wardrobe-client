@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -136,7 +137,7 @@ fun ClothingItemDetailScreen(
                     .padding(24.dp)
             ) {
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -144,13 +145,15 @@ fun ClothingItemDetailScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text =  stringResource(R.string.action_sheet_title),
+                            text = stringResource(R.string.action_sheet_title),
                             fontFamily = InterFont,
                             fontSize = 18.sp,
                             fontWeight = FontWeight.W500,
                             color = Color.Black,
                             modifier = Modifier.weight(1f),
-                            textAlign = TextAlign.Center
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            softWrap = false
                         )
                         RoundIconButton(
                             imageVector = Icons.Default.Close,
@@ -159,7 +162,6 @@ fun ClothingItemDetailScreen(
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(12.dp))
                     Button(
                         onClick = {
                             showMenu = false
@@ -237,6 +239,7 @@ fun ClothingItemDetailScreen(
             .fillMaxSize()
             .background(ShugaiScreenBackground)
             .clearFocusOnTap()
+            .imePadding()
     ) {
 
 
@@ -475,22 +478,46 @@ private fun DetailsTab(
                 .padding(vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
+            Text(
+                text = stringResource(R.string.clothing_labels_label),
+                fontFamily = InterFont,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.W500,
+                color = ShugaiBluePrimary
+            )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = stringResource(R.string.clothing_labels_label),
-                    fontFamily = InterFont,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.W500,
-                    color = ShugaiPlaceholder
-                )
-                ForwardArrowButton(onClick = openLabels)
-            }
-            if (labelNames.isNotEmpty()) {
+            if (labelNames.isEmpty()) {
+                Box(
+                    modifier = Modifier.weight(1f),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(30.dp))
+                        .border(
+                            width = 1.dp,
+                            color = Color(0xFFD9D9D9),
+                            shape = RoundedCornerShape(30.dp)
+                        )
+                        .clickable { openLabels() }
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    Text(
+                        text = "—",
+                        fontFamily = InterFont,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.W500,
+                        color = Color.Black
+                    )
+                }
+                }
+            } else {
                 FlowRow(
+                    modifier = Modifier.weight(1f),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -517,100 +544,58 @@ private fun DetailsTab(
                     }
                 }
             }
+                ForwardArrowButton(onClick = openLabels)
+            }
         }
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.clothing_storage_label),
-                fontFamily = InterFont,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.W500,
-                color = ShugaiPlaceholder
-            )
-            BasicTextField(
-                value = if (uiState.hasChanges) uiState.editedStoragePlace else item.storagePlace,
-                onValueChange = {
-                    viewModel.startEditing()
-                    viewModel.onStoragePlaceChange(it)
-                },
-                textStyle = TextStyle(
-                    fontFamily = InterFont,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.W400,
-                    color = Color.Black
-                ),
-                cursorBrush = SolidColor(ShugaiBluePrimary),
-                decorationBox = { innerTextField ->
-                    Column {
-                        Box(modifier = Modifier.padding(vertical = 8.dp)) {
-                            if ((if (uiState.hasChanges) uiState.editedStoragePlace else item.storagePlace).isEmpty()) {
-                                Text(
-                                    text = stringResource(R.string.clothing_storage_placeholder2),
-                                    fontFamily = InterFont,
-                                    fontSize = 16.sp,
-                                    color = ShugaiPlaceholder
-                                )
-                            }
-                            innerTextField()
-                        }
-                        Divider(color = Color(0xFFD9D9D9), thickness = 1.dp)
-                    }
-                },
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.clothing_comment_label),
-                fontFamily = InterFont,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.W500,
-                color = ShugaiPlaceholder
-            )
-            BasicTextField(
-                value = if (uiState.hasChanges) uiState.editedComment else item.comment,
-                onValueChange = {
-                    viewModel.startEditing()
-                    viewModel.onCommentChange(it)
-                },
-                textStyle = TextStyle(
-                    fontFamily = InterFont,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.W400,
-                    color = Color.Black
-                ),
-                cursorBrush = SolidColor(ShugaiBluePrimary),
-                decorationBox = { innerTextField ->
-                    Column {
-                        Box(modifier = Modifier.padding(vertical = 8.dp)) {
-                            if ((if (uiState.hasChanges) uiState.editedComment else item.comment).isEmpty()) {
-                                Text(
-                                    text = stringResource(R.string.clothing_comment_placeholder2),
-                                    fontFamily = InterFont,
-                                    fontSize = 16.sp,
-                                    color = ShugaiPlaceholder
-                                )
-                            }
-                            innerTextField()
-                        }
-                        Divider(color = Color(0xFFD9D9D9), thickness = 1.dp)
-                    }
-                },
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
+        DetailTextBlock(
+            label = stringResource(R.string.clothing_storage_label),
+            value = item.storagePlace,
+            emptyText = stringResource(R.string.clothing_storage_not_set),
+            onClick = { navController.navigate(Screen.EditClothingItem.createRoute(item.id)) }
+        )
+        DetailTextBlock(
+            label = stringResource(R.string.clothing_comment_label),
+            value = item.comment,
+            emptyText = stringResource(R.string.clothing_comment_absent),
+            onClick = { navController.navigate(Screen.EditClothingItem.createRoute(item.id)) }
+        )
 
         Spacer(modifier = Modifier.height(100.dp))
+    }
+}
+
+@Composable
+private fun DetailTextBlock(
+    label: String,
+    value: String,
+    emptyText: String,
+    onClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable { onClick() }
+            .padding(vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Text(
+            text = label,
+            fontFamily = InterFont,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.W500,
+            color = ShugaiBluePrimary
+        )
+        Box(modifier = Modifier.padding(vertical = 8.dp)) {
+            Text(
+                text = value.ifBlank { emptyText },
+                fontFamily = InterFont,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.W400,
+                color = if (value.isBlank()) ShugaiPlaceholder else Color.Black
+            )
+        }
+        Divider(color = Color(0xFFD9D9D9), thickness = 1.dp)
     }
 }
 
@@ -631,7 +616,7 @@ private fun DetailRow(
             fontFamily = InterFont,
             fontSize = 14.sp,
             fontWeight = FontWeight.W500,
-            color = ShugaiPlaceholder
+            color = ShugaiBluePrimary
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -699,7 +684,7 @@ private fun SeasonRow(
             fontFamily = InterFont,
             fontSize = 14.sp,
             fontWeight = FontWeight.W500,
-            color = ShugaiPlaceholder
+            color = ShugaiBluePrimary
         )
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),

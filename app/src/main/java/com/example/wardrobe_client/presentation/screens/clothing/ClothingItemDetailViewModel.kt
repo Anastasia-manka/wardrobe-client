@@ -170,19 +170,6 @@ class ClothingItemDetailViewModel @Inject constructor(
         )
     }
 
-    fun onStoragePlaceChange(place: String) {
-        _uiState.value = _uiState.value.copy(
-            editedStoragePlace = place,
-            hasChanges = true
-        )
-    }
-
-    fun onCommentChange(comment: String) {
-        _uiState.value = _uiState.value.copy(
-            editedComment = comment,
-            hasChanges = true
-        )
-    }
     fun updateLabels(labelIds: List<String>) {
         _uiState.value = _uiState.value.copy(
             editedLabelIds = labelIds,
