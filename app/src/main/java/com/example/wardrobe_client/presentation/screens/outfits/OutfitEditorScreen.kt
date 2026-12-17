@@ -11,10 +11,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.ArrowForwardIos
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -149,7 +149,7 @@ fun OutfitEditorScreen(
                     fontFamily = InterFont,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.W500,
-                    color = ShugaiPlaceholder
+                    color = ShugaiBluePrimary
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 LazyRow(
@@ -176,35 +176,38 @@ fun OutfitEditorScreen(
                     ?.find { it.id == uiState.selectedStyleId }
 
                 Text(
-                    text = stringResource(R.string.outfit_style_required),
+                    text = stringResource(R.string.outfit_style_label),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.W500,
-                    color = ShugaiPlaceholder,
+                    color = ShugaiBluePrimary,
                     fontFamily = InterFont
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(ShugaiInputBg)
+                        .height(51.dp)
+                        .clip(RoundedCornerShape(30.dp))
+                        .border(1.5.dp, Color(0xFFD9D9D9), RoundedCornerShape(30.dp))
+                        .background(Color.White)
                         .clickable { showStylePicker = true }
-                        .padding(horizontal = 14.dp, vertical = 14.dp),
+                        .padding(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = selectedStyle?.name ?: stringResource(R.string.outfit_style_placeholder),
-                        fontSize = 14.sp,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Medium,
                         fontFamily = InterFont,
-                        color = if (selectedStyle != null) ShugaiTextPrimary else ShugaiPlaceholder,
+                        color = if (selectedStyle != null) ShugaiTextPrimary else Color(0xFF8B8B8B),
                         modifier = Modifier.weight(1f)
                     )
                     Icon(
-                        imageVector = Icons.Default.KeyboardArrowDown,
+                        imageVector = Icons.Default.ArrowForwardIos,
                         contentDescription = null,
-                        tint = ShugaiPlaceholder,
-                        modifier = Modifier.size(20.dp)
+                        tint = Color(0xFF8B8B8B),
+                        modifier = Modifier.size(16.dp)
                     )
                 }
 

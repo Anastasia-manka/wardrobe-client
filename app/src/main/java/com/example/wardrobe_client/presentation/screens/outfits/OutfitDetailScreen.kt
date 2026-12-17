@@ -89,7 +89,7 @@ fun OutfitDetailScreen(
                     .background(Color.White, RoundedCornerShape(30.dp))
                     .padding(24.dp)
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -102,7 +102,9 @@ fun OutfitDetailScreen(
                             fontWeight = FontWeight.W500,
                             color = Color.Black,
                             modifier = Modifier.weight(1f),
-                            textAlign = TextAlign.Center
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            softWrap = false
                         )
                         RoundIconButton(
                             imageVector = Icons.Default.Close,
@@ -111,7 +113,6 @@ fun OutfitDetailScreen(
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(4.dp))
 
                     Button(
                         onClick = {
@@ -248,13 +249,7 @@ fun OutfitDetailScreen(
                             fontFamily = YauzaFont,
                             fontSize = 20.sp,
                             fontWeight = FontWeight.W400,
-                            color = Color.Black
-                        )
-                        Text(
-                            text = "${outfit.items.size}",
-                            fontFamily = InterFont,
-                            fontSize = 14.sp,
-                            color = ShugaiPlaceholder
+                            color = ShugaiBluePrimary
                         )
                     }
 
@@ -283,10 +278,10 @@ fun OutfitDetailScreen(
                 if (!outfit.styleName.isNullOrBlank()) {
                     Text(
                         text = stringResource(R.string.outfit_style_label),
-                        fontFamily = InterFont,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.W500,
-                        color = ShugaiPlaceholder
+                        fontFamily = YauzaFont,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.W400,
+                        color = ShugaiBluePrimary
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Box(
