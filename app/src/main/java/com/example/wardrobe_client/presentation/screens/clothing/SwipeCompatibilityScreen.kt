@@ -1,5 +1,8 @@
 package com.example.wardrobe_client.presentation.screens.clothing
 
+import com.example.wardrobe_client.presentation.theme.YauzaFont
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.BoxWithConstraints
 import com.example.wardrobe_client.presentation.components.RoundIconButton
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
@@ -83,6 +86,7 @@ fun SwipeCompatibilityScreen(
             .fillMaxSize()
             .background(ShugaiScreenBackground)
             .statusBarsPadding()
+            .navigationBarsPadding()
     ) {
         Box(
             modifier = Modifier
@@ -96,79 +100,81 @@ fun SwipeCompatibilityScreen(
                 modifier = Modifier.align(Alignment.CenterStart)
             )
             Text(
-                text = stringResource(R.string.clothing_wear_with),
-                fontFamily = InterFont,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.W600,
-                color = Color.Black,
+                text = stringResource(R.string.clothing_wear_with).uppercase(),
+                fontFamily = YauzaFont,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.W400,
+                color = ShugaiBluePrimary,
                 modifier = Modifier.align(Alignment.Center)
             )
         }
 
-        uiState.sourceItem?.let { source ->
-            AsyncImage(
-                model = source.imageUrl,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .padding(horizontal = 24.dp)
-                    .fillMaxWidth()
-                    .aspectRatio(1f)
-                    .clip(RoundedCornerShape(30.dp))
-                    .background(Color(0xFFD9D9D9))
-            )
-        } ?: Box(
+        Column(
             modifier = Modifier
-                .padding(horizontal = 24.dp)
+                .weight(1f)
                 .fillMaxWidth()
-                .aspectRatio(1f)
-                .clip(RoundedCornerShape(30.dp))
-                .background(Color(0xFFD9D9D9))
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        when {
-            uiState.isLoading -> {
+                .padding(horizontal = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            SquareSlot(modifier = Modifier.weight(1f)) {
+                val source = uiState.sourceItem
                 Box(
                     modifier = Modifier
-                        .padding(horizontal = 24.dp)
-                        .fillMaxWidth()
-                        .aspectRatio(1f)
+                        .fillMaxSize()
                         .clip(RoundedCornerShape(30.dp))
-                        .background(Color(0xFFD9D9D9)),
-                    contentAlignment = Alignment.Center
+                        .background(Color(0xFFD9D9D9))
                 ) {
-                    CircularProgressIndicator(color = ShugaiBluePrimary)
+                    if (source != null) {
+                        AsyncImage(
+                            model = source.imageUrl,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
                 }
             }
 
-            uiState.isEmpty -> {
-                Box(
-                    modifier = Modifier
-                        .padding(horizontal = 24.dp)
-                        .fillMaxWidth()
-                        .aspectRatio(1f)
-                        .clip(RoundedCornerShape(30.dp))
-                        .background(Color(0xFFD9D9D9)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = stringResource(R.string.swipe_empty),
-                        fontFamily = InterFont,
-                        fontSize = 16.sp,
-                        color = Color.Gray
-                    )
-                }
-            }
+            SquareSlot(modifier = Modifier.weight(1f)) {
+                when {
+                    uiState.isLoading -> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(RoundedCornerShape(30.dp))
+                                .background(Color(0xFFD9D9D9)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(color = ShugaiBluePrimary)
+                        }
+                    }
 
-            else -> {
-                uiState.currentItem?.let { item ->
-                    SwipeCard(
-                        imageUrl = item.imageUrl,
-                        onSwipeRight = viewModel::swipeRight,
-                        onSwipeLeft = viewModel::swipeLeft
-                    )
+                    uiState.isEmpty -> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(RoundedCornerShape(30.dp))
+                                .background(Color(0xFFD9D9D9)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = stringResource(R.string.swipe_empty),
+                                fontFamily = InterFont,
+                                fontSize = 16.sp,
+                                color = Color.Gray
+                            )
+                        }
+                    }
+
+                    else -> {
+                        uiState.currentItem?.let { item ->
+                            SwipeCard(
+                                imageUrl = item.imageUrl,
+                                onSwipeRight = viewModel::swipeRight,
+                                onSwipeLeft = viewModel::swipeLeft
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -206,6 +212,8 @@ fun SwipeCompatibilityScreen(
                 }
             }
         }
+
+        Spacer(modifier = Modifier.height(16.dp))
     }
 }
 
@@ -223,12 +231,7 @@ private fun SwipeCard(
     val greenAlpha = (offsetX.value / 400f).coerceIn(0f, 1f)
     val redAlpha = (-offsetX.value / 400f).coerceIn(0f, 1f)
 
-    Box(
-        modifier = Modifier
-            .padding(horizontal = 24.dp)
-            .fillMaxWidth()
-            .aspectRatio(1f)
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -309,6 +312,22 @@ private fun SwipeCard(
                         )
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun SquareSlot(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    BoxWithConstraints(
+        modifier = modifier.fillMaxWidth(),
+        contentAlignment = Alignment.Center
+    ) {
+        val side = minOf(maxWidth, maxHeight)
+        Box(modifier = Modifier.size(side)) {
+            content()
         }
     }
 }

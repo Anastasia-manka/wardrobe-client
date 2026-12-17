@@ -209,11 +209,11 @@ fun VisualSearchScreen(
                             uiState.items.isNotEmpty() -> {
                                 item {
                                     Text(
-                                        text = stringResource(R.string.visual_search_results_label),
-                                        fontFamily = InterFont,
-                                        fontSize = 16.sp,
-                                        fontWeight = FontWeight.W500,
-                                        color = Color.Black,
+                                        text = stringResource(R.string.visual_search_results_label).uppercase(),
+                                        fontFamily = YauzaFont,
+                                        fontSize = 20.sp,
+                                        fontWeight = FontWeight.W400,
+                                        color = ShugaiBluePrimary,
                                         modifier = Modifier.padding(horizontal = 24.dp)
                                     )
                                     Spacer(modifier = Modifier.height(12.dp))
@@ -246,11 +246,11 @@ private fun SearchGroupSection(
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
-            text = group.categoryGroup,
-            fontFamily = InterFont,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.W600,
-            color = ShugaiTextSecondary,
+            text = group.categoryGroup.uppercase(),
+            fontFamily = YauzaFont,
+            fontSize = 20.sp,
+            fontWeight = FontWeight.W400,
+            color = ShugaiBluePrimary,
             modifier = Modifier.padding(horizontal = 24.dp)
         )
         Spacer(modifier = Modifier.height(12.dp))
