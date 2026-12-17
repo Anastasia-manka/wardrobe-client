@@ -18,10 +18,10 @@
     <string name="trip_climate_label">Климат:</string>
     <string name="trip_date_label">Дата:</string>
     <string name="add_trip_title">Новая поездка</string>
-    <string name="trip_name_placeholder">Название поездки*</string>
-    <string name="trip_date_placeholder">Дата поездки*</string>
-    <string name="trip_type_placeholder">Тип поездки*</string>
-    <string name="trip_climate_placeholder">Климат*</string>
+    <string name="trip_name_placeholder">Название поездки</string>
+    <string name="trip_date_placeholder">Дата поездки</string>
+    <string name="trip_type_placeholder">Тип поездки</string>
+    <string name="trip_climate_placeholder">Климат</string>
     <string name="trip_activities_label">Активности:</string>
     <string name="trip_luggage_label">Тип багажа:</string>
     <string name="trip_continue_button">Продолжить</string>
@@ -68,13 +68,12 @@
     <string name="outfit_delete_message">Наряд будет удалён. Это действие необратимо.</string>
     <string name="action_sheet_title">Выберите действие</string>
     <string name="action_edit">Редактировать</string>
-    <string name="outfit_title">Наряд</string>
+    <string name="outfit_title">НАРЯД</string>
     <string name="outfit_items_section">Вещи</string>
     <string name="outfit_style_label">Стиль</string>
-    <string name="outfit_editor_title_edit">Редактировать наряд</string>
-    <string name="outfit_editor_title_new">Новый наряд</string>
+    <string name="outfit_editor_title_edit">РЕДАКТИРОВАТЬ НАРЯД</string>
+    <string name="outfit_editor_title_new">НОВЫЙ НАРЯД</string>
     <string name="outfit_add_item_button">Добавить вещь</string>
-    <string name="outfit_style_required">Стиль *</string>
     <string name="outfit_style_placeholder">Выбрать стиль</string>
     <string name="outfit_save_button">Сохранить наряд</string>
     <string name="outfits_title">НАРЯДЫ</string>
@@ -113,7 +112,7 @@
     <string name="clothing_delete_confirm_title">Удалить вещь?</string>
     <string name="clothing_delete_confirm_message">Вещь будет удалена из гардероба. Это действие необратимо.</string>
     <string name="clothing_change_image">Изменить изображение</string>
-    <string name="clothing_delete_item">Удалить позицию</string>
+    <string name="clothing_delete_item">Удалить</string>
     <string name="clothing_storage_placeholder2">Например, на верхней полке</string>
     <string name="clothing_comment_placeholder2">Например, хочу носить с яркими аксессуарами</string>
     <string name="visual_search_title">ПОВТОРИ НАРЯД</string>
@@ -124,4 +123,6 @@
     <string name="visual_search_source_cancel">Отмена</string>
     <string name="visual_search_empty">Похожие вещи не найдены</string>
     <string name="visual_search_results_label">Вещи</string>
+    <string name="clothing_storage_not_set">Не задано</string>
+    <string name="clothing_comment_absent">Отсутствует</string>
 </resources>
