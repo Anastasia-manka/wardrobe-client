@@ -1,5 +1,6 @@
 package com.example.wardrobe_client.presentation.screens.trips
 
+import com.example.wardrobe_client.presentation.components.AppDropdownField
 import com.example.wardrobe_client.presentation.components.clearFocusOnTap
 import androidx.compose.ui.draw.clip
 import com.example.wardrobe_client.presentation.components.RoundIconButton
@@ -139,7 +140,7 @@ fun AddTripScreen(
                             text = stringResource(R.string.trip_activities_label),
                             fontFamily = InterFont,
                             fontSize = 14.sp,
-                            color = ShugaiTextSecondary
+                            color = ShugaiBluePrimary
                         )
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             refs.activities.forEach { activity ->
@@ -158,7 +159,7 @@ fun AddTripScreen(
                             text = stringResource(R.string.trip_luggage_label),
                             fontFamily = InterFont,
                             fontSize = 14.sp,
-                            color = ShugaiTextSecondary
+                            color = ShugaiBluePrimary
                         )
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             refs.luggageTypes.forEach { luggage ->
@@ -332,59 +333,12 @@ private fun TripDropdownField(
     items: List<ReferenceItem>,
     onItemSelected: (ReferenceItem) -> Unit
 ) {
-    var expanded by remember { mutableStateOf(false) }
-
-    Box {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(51.dp)
-                .clip(RoundedCornerShape(30.dp))
-                .border(1.5.dp, Color(0xFFD9D9D9), RoundedCornerShape(30.dp))
-                .background(Color.White)
-                .clickable { expanded = true }
-                .padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = if (value.isBlank()) placeholder else value,
-                fontFamily = InterFont,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Medium,
-                color = if (value.isBlank()) Color(0xFF8B8B8B) else ShugaiTextPrimary
-            )
-            Icon(
-                imageVector = Icons.Default.KeyboardArrowDown,
-                contentDescription = null,
-                tint = Color(0xFF8B8B8B),
-                modifier = Modifier.size(24.dp)
-            )
-        }
-
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            modifier = Modifier.background(Color.White)
-        ) {
-            items.forEach { item ->
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            text = item.name,
-                            fontFamily = InterFont,
-                            fontSize = 16.sp,
-                            color = Color(0xFF1A1A1A)
-                        )
-                    },
-                    onClick = {
-                        onItemSelected(item)
-                        expanded = false
-                    }
-                )
-            }
-        }
-    }
+    AppDropdownField(
+        value = value,
+        placeholder = placeholder,
+        options = items.map { it.name },
+        onSelect = { onItemSelected(items[it]) }
+    )
 }
 
 @Composable

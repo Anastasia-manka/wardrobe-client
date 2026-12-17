@@ -1,5 +1,8 @@
 package com.example.wardrobe_client.presentation.screens.auth
 
+import com.example.wardrobe_client.presentation.components.clearFocusOnTap
+import com.example.wardrobe_client.presentation.components.RoundIconButton
+import com.example.wardrobe_client.presentation.components.AppTextField
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -78,6 +81,7 @@ fun LoginScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(ShugaiScreenBackground)
+            .clearFocusOnTap()
     ) {
         Image(
             painter = painterResource(R.drawable.ic_flower_1_1),
@@ -121,72 +125,32 @@ fun LoginScreen(
             Column(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                TextField(
+                AppTextField(
                     value = uiState.email,
                     onValueChange = viewModel::onEmailChange,
-                    placeholder = {
-                        Text(
-                            stringResource(R.string.login_email_label),
-                            fontFamily = InterFont,
-                            fontSize = 16.sp,
-                            color = ShugaiPlaceholder
-                        )
-                    },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                    singleLine = true,
-                    shape = RoundedCornerShape(30.dp),
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = ShugaiInputBg,
-                        unfocusedContainerColor = ShugaiInputBg,
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent,
-                        disabledIndicatorColor = Color.Transparent
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(51.dp)
+                    placeholder = stringResource(R.string.login_email_label),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
                 )
 
-                TextField(
+                AppTextField(
                     value = uiState.password,
                     onValueChange = viewModel::onPasswordChange,
-                    placeholder = {
-                        Text(
-                            stringResource(R.string.login_password_label),
-                            fontFamily = InterFont,
-                            fontSize = 16.sp,
-                            color = ShugaiPlaceholder
-                        )
-                    },
+                    placeholder = stringResource(R.string.login_password_label),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     visualTransformation = if (passwordVisible)
                         VisualTransformation.None
                     else
                         PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    trailingIcon = {
-                        IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                            Icon(
-                                imageVector = if (passwordVisible)
-                                    Icons.Default.VisibilityOff
-                                else
-                                    Icons.Default.Visibility,
-                                contentDescription = null,
-                                tint = ShugaiPlaceholder
-                            )
-                        }
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(30.dp),
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = ShugaiInputBg,
-                        unfocusedContainerColor = ShugaiInputBg,
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent,
-                        disabledIndicatorColor = Color.Transparent
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(51.dp)
+                    trailingContent = {
+                        RoundIconButton(
+                            imageVector = if (passwordVisible)
+                                Icons.Default.VisibilityOff
+                            else
+                                Icons.Default.Visibility,
+                            onClick = { passwordVisible = !passwordVisible },
+                            tint = ShugaiPlaceholder
+                        )
+                    }
                 )
             }
 

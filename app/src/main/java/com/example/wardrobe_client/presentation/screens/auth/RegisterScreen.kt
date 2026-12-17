@@ -1,10 +1,15 @@
 package com.example.wardrobe_client.presentation.screens.auth
 
+import com.example.wardrobe_client.presentation.components.AppDropdownField
+import com.example.wardrobe_client.presentation.components.clearFocusOnTap
+import com.example.wardrobe_client.presentation.components.RoundIconButton
+import com.example.wardrobe_client.presentation.components.AppTextField
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -76,7 +81,6 @@ fun RegisterScreen(
     viewModel: RegisterViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    var genderExpanded by remember { mutableStateOf(false) }
     var consentChecked by remember { mutableStateOf(false) }
     val genders = listOf("Мужской", "Женский")
     val isFormValid = uiState.name.isNotBlank() &&
@@ -100,6 +104,7 @@ fun RegisterScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(ShugaiScreenBackground)
+            .clearFocusOnTap()
     ) {
         Image(
             painter = painterResource(R.drawable.ic_flower_1_2),
@@ -122,6 +127,7 @@ fun RegisterScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(
                     top = 96.dp,
@@ -142,223 +148,70 @@ fun RegisterScreen(
             Spacer(modifier = Modifier.height(56.dp))
 
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                TextField(
+                AppTextField(
                     value = uiState.name,
                     onValueChange = viewModel::onNameChange,
-                    placeholder = {
-                        Text(
-                            stringResource(R.string.register_name_label),
-                            fontFamily = InterFont,
-                            fontSize = 16.sp,
-                            color = ShugaiPlaceholder
-                        )
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(30.dp),
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = ShugaiInputBg,
-                        unfocusedContainerColor = ShugaiInputBg,
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent,
-                        disabledIndicatorColor = Color.Transparent
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(51.dp)
+                    placeholder = stringResource(R.string.register_name_label)
                 )
 
-                TextField(
+                AppTextField(
                     value = uiState.email,
                     onValueChange = viewModel::onEmailChange,
-                    placeholder = {
-                        Text(
-                            stringResource(R.string.login_email_label),
-                            fontFamily = InterFont,
-                            fontSize = 16.sp,
-                            color = ShugaiPlaceholder
-                        )
-                    },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                    singleLine = true,
-                    shape = RoundedCornerShape(30.dp),
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = ShugaiInputBg,
-                        unfocusedContainerColor = ShugaiInputBg,
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent,
-                        disabledIndicatorColor = Color.Transparent
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(51.dp)
+                    placeholder = stringResource(R.string.login_email_label),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
                 )
 
-                ExposedDropdownMenuBox(
-                    expanded = genderExpanded,
-                    onExpandedChange = { genderExpanded = it }
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(51.dp)
-                            .border(
-                                BorderStroke(1.dp, ShugaiPlaceholder),
-                                RoundedCornerShape(30.dp)
-                            )
-                            .background(Color.White, RoundedCornerShape(30.dp))
-                            .menuAnchor()
-                            .padding(horizontal = 16.dp),
-                        contentAlignment = Alignment.CenterStart
-                    ) {
-                        Text(
-                            text = if (uiState.gender.isEmpty()) stringResource(R.string.register_gender_placeholder) else uiState.gender,
-                            fontFamily = InterFont,
-                            fontSize = 16.sp,
-                            color = if (uiState.gender.isEmpty()) ShugaiPlaceholder else Color.Black
-                        )
-                        Icon(
-                            imageVector = if (genderExpanded)
-                                Icons.Default.KeyboardArrowUp
-                            else
-                                Icons.Default.KeyboardArrowDown,
-                            contentDescription = null,
-                            tint = ShugaiPlaceholder,
-                            modifier = Modifier
-                                .size(20.dp)
-                                .align(Alignment.CenterEnd)
-                        )
-                    }
-                    DropdownMenu(
-                        expanded = genderExpanded,
-                        onDismissRequest = { genderExpanded = false },
-                        modifier = Modifier
-                            .background(Color.White)
-                            .border(
-                                BorderStroke(1.dp, Color(0xFFE7E4E4)),
-                                RoundedCornerShape(4.dp)
-                            )
-                            .widthIn(min = 372.dp)
-                    ) {
-                        genders.forEachIndexed { index, gender ->
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        gender,
-                                        fontFamily = InterFont,
-                                        fontSize = 16.sp,
-                                        color = Color.Black
-                                    )
-                                },
-                                onClick = {
-                                    viewModel.onGenderChange(gender)
-                                    genderExpanded = false
-                                },
-                                modifier = Modifier.background(
-                                    color = if (uiState.gender == gender)
-                                        Color(0xFFEEF2FF)
-                                    else
-                                        Color.White
-                                )
-                            )
-                            if (index < genders.size - 1) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(1.dp)
-                                        .padding(horizontal = 16.dp)
-                                        .background(Color(0xFFE7E4E4))
-                                )
-                            }
-                        }
-                    }
-                }
+                AppDropdownField(
+                    value = uiState.gender,
+                    placeholder = stringResource(R.string.register_gender_placeholder),
+                    options = genders,
+                    onSelect = { viewModel.onGenderChange(genders[it]) }
+                )
             }
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                TextField(
+                AppTextField(
                     value = uiState.password,
                     onValueChange = viewModel::onPasswordChange,
-                    placeholder = {
-                        Text(
-                            stringResource(R.string.login_password_label),
-                            fontFamily = InterFont,
-                            fontSize = 16.sp,
-                            color = ShugaiPlaceholder
-                        )
-                    },
+                    placeholder = stringResource(R.string.login_password_label),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     visualTransformation = if (passwordVisible)
                         VisualTransformation.None
                     else
                         PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    trailingIcon = {
-                        IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                            Icon(
-                                imageVector = if (passwordVisible)
-                                    Icons.Default.VisibilityOff
-                                else
-                                    Icons.Default.Visibility,
-                                contentDescription = null,
-                                tint = ShugaiPlaceholder
-                            )
-                        }
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(30.dp),
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = ShugaiInputBg,
-                        unfocusedContainerColor = ShugaiInputBg,
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent,
-                        disabledIndicatorColor = Color.Transparent
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(51.dp)
+                    trailingContent = {
+                        RoundIconButton(
+                            imageVector = if (passwordVisible)
+                                Icons.Default.VisibilityOff
+                            else
+                                Icons.Default.Visibility,
+                            onClick = { passwordVisible = !passwordVisible },
+                            tint = ShugaiPlaceholder
+                        )
+                    }
                 )
 
-                TextField(
+                AppTextField(
                     value = uiState.passwordConfirm,
                     onValueChange = viewModel::onPasswordConfirmChange,
-                    placeholder = {
-                        Text(
-                            stringResource(R.string.register_confirm_password_label),
-                            fontFamily = InterFont,
-                            fontSize = 16.sp,
-                            color = ShugaiPlaceholder
-                        )
-                    },
+                    placeholder = stringResource(R.string.register_confirm_password_label),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     visualTransformation = if (passwordConfirmVisible)
                         VisualTransformation.None
                     else
                         PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    trailingIcon = {
-                        IconButton(onClick = { passwordConfirmVisible = !passwordConfirmVisible }) {
-                            Icon(
-                                imageVector = if (passwordConfirmVisible)
-                                    Icons.Default.VisibilityOff
-                                else
-                                    Icons.Default.Visibility,
-                                contentDescription = null,
-                                tint = ShugaiPlaceholder
-                            )
-                        }
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(30.dp),
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = ShugaiInputBg,
-                        unfocusedContainerColor = ShugaiInputBg,
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent,
-                        disabledIndicatorColor = Color.Transparent
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(51.dp)
+                    trailingContent = {
+                        RoundIconButton(
+                            imageVector = if (passwordConfirmVisible)
+                                Icons.Default.VisibilityOff
+                            else
+                                Icons.Default.Visibility,
+                            onClick = { passwordConfirmVisible = !passwordConfirmVisible },
+                            tint = ShugaiPlaceholder
+                        )
+                    }
                 )
             }
 
