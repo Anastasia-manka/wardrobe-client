@@ -47,6 +47,8 @@ import com.example.wardrobe_client.R
 import com.example.wardrobe_client.domain.model.ClothingItem
 import com.example.wardrobe_client.domain.repository.VisualSearchGroup
 import com.example.wardrobe_client.presentation.navigation.Screen
+import com.example.wardrobe_client.presentation.components.EmptyState
+import com.example.wardrobe_client.presentation.components.toYauzaCase
 import com.example.wardrobe_client.presentation.theme.InterFont
 import com.example.wardrobe_client.presentation.theme.ShugaiBluePrimary
 import com.example.wardrobe_client.presentation.theme.ShugaiPlaceholder
@@ -177,19 +179,12 @@ fun VisualSearchScreen(
                         when {
                             uiState.hasSearched && uiState.groups.isEmpty() && uiState.items.isEmpty() -> {
                                 item {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(top = 32.dp),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Text(
-                                            text = stringResource(R.string.visual_search_empty),
-                                            fontFamily = InterFont,
-                                            fontSize = 16.sp,
-                                            color = ShugaiPlaceholder
-                                        )
-                                    }
+                                    EmptyState(
+                                        title = stringResource(R.string.visual_search_empty),
+                                        hint = stringResource(R.string.visual_search_empty_hint),
+                                        modifier = Modifier.padding(top = 32.dp),
+                                        fillSize = false
+                                    )
                                 }
                             }
 
@@ -246,7 +241,7 @@ private fun SearchGroupSection(
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
-            text = group.categoryGroup.uppercase(),
+            text = group.categoryGroup.toYauzaCase(),
             fontFamily = YauzaFont,
             fontSize = 20.sp,
             fontWeight = FontWeight.W400,

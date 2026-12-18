@@ -14,7 +14,7 @@
     <string name="save">Save</string>
     <string name="cancel">Cancel</string>
     <string name="error_loading">Loading error</string>
-    <string name="trips_empty">No trips yet. Tap «+» to add one</string>
+    <string name="trips_empty">No trips</string>
     <string name="trip_type_label">Trip type:</string>
     <string name="trip_climate_label">Climate:</string>
     <string name="trip_date_label">Date:</string>
@@ -79,7 +79,7 @@
     <string name="outfit_save_button">Save outfit</string>
     <string name="outfits_title">OUTFITS</string>
     <string name="search_placeholder">Search...</string>
-    <string name="outfits_empty">No outfits yet</string>
+    <string name="outfits_empty">No outfits</string>
     <string name="clothing_storage_label">Storage place</string>
     <string name="clothing_storage_placeholder">E.g.: wardrobe, 2nd shelf</string>
     <string name="clothing_category_label">Category</string>
@@ -104,7 +104,8 @@
     <string name="filter_title">FILTER</string>
     <string name="filter_categories">Categories</string>
     <string name="filter_reset">Reset filters</string>
-    <string name="clothing_no_outfits">Item is not used in any outfits</string>
+    <string name="clothing_no_compatible">No combinations</string>
+    <string name="clothing_no_outfits">No outfits</string>
     <string name="clothing_match_button">Match clothes</string>
     <string name="clothing_photo_camera">Camera</string>
     <string name="clothing_photo_gallery">Gallery</string>
@@ -122,8 +123,14 @@
     <string name="visual_search_source_gallery">Gallery</string>
     <string name="visual_search_source_camera">Camera</string>
     <string name="visual_search_source_cancel">Cancel</string>
-    <string name="visual_search_empty">No similar items found</string>
+    <string name="visual_search_empty">No similar items</string>
     <string name="visual_search_results_label">Items</string>
     <string name="clothing_storage_not_set">Not set</string>
     <string name="clothing_comment_absent">None</string>
+    <string name="clothing_empty_hint">Tap «+» to add your first item</string>
+    <string name="outfits_empty_hint">Tap «+» to create your first outfit</string>
+    <string name="trips_empty_hint">Tap «+» to plan a trip</string>
+    <string name="empty_search_title">Nothing found</string>
+    <string name="empty_search_hint">Try changing your search or resetting filters</string>
+    <string name="visual_search_empty_hint">Try uploading another photo</string>
 </resources>

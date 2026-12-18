@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.wardrobe_client.R
 import com.example.wardrobe_client.domain.model.Trip
+import com.example.wardrobe_client.presentation.components.EmptyState
 import com.example.wardrobe_client.presentation.theme.InterFont
 import com.example.wardrobe_client.presentation.theme.YauzaFont
 import com.example.wardrobe_client.presentation.theme.ShugaiBluePrimary
@@ -107,12 +108,10 @@ fun TripsScreen(
                         )
                     }
                     uiState.trips.isEmpty() -> {
-                        Text(
-                            text = stringResource(R.string.trips_empty),
-                            modifier = Modifier.align(Alignment.Center).padding(horizontal = 24.dp),
-                            fontFamily = InterFont,
-                            fontSize = 16.sp,
-                            color = ShugaiTextSecondary
+                        EmptyState(
+                            title = stringResource(R.string.trips_empty),
+                            hint = stringResource(R.string.trips_empty_hint),
+                            modifier = Modifier.padding(top = 85.dp)
                         )
                     }
                     else -> {
@@ -151,7 +150,7 @@ private fun TripCard(
         shape = RoundedCornerShape(30.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        border = BorderStroke(1.dp, Color(0xFF8B8B8B))
+        border = BorderStroke(1.5.dp, Color(0xFFD9D9D9))
     ) {
         Column(
             modifier = Modifier.padding(16.dp),

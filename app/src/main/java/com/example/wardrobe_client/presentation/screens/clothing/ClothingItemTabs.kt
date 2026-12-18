@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -39,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.example.wardrobe_client.presentation.theme.InterFont
 import com.example.wardrobe_client.presentation.theme.ShugaiBluePrimary
+import com.example.wardrobe_client.presentation.theme.ShugaiPlaceholder
 
 @Composable
 fun ClothingItemDetailsTab(item: ClothingItem) {
@@ -71,10 +73,18 @@ fun ClothingItemOutfitsTab(
     onOutfitClick: (String) -> Unit
 ) {
     if (outfits.isEmpty()) {
-        Text(
-            text = stringResource(R.string.clothing_no_outfits),
-            modifier = Modifier.padding(16.dp)
-        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = 111.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = stringResource(R.string.clothing_no_outfits),
+                fontFamily = InterFont,
+                color = ShugaiPlaceholder
+            )
+        }
         return
     }
     LazyVerticalGrid(
@@ -105,12 +115,26 @@ fun ClothingItemCompatibleTab(
     onDeleteCompatibility: (String) -> Unit
 ) {
     Column {
+        if (compatibleItems.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = stringResource(R.string.clothing_no_compatible),
+                    fontFamily = InterFont,
+                    color = ShugaiPlaceholder
+                )
+            }
+        }
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             contentPadding = PaddingValues(8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.weight(1f)
+            modifier = if (compatibleItems.isEmpty()) Modifier else Modifier.weight(1f)
         ) {
             items(compatibleItems) { item ->
                 Box {

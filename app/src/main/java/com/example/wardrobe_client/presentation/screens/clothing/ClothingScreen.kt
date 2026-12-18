@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
+import com.example.wardrobe_client.presentation.components.EmptyState
 import com.example.wardrobe_client.presentation.components.FilterBottomSheet
 import com.example.wardrobe_client.presentation.components.FilterButton
 import com.example.wardrobe_client.presentation.components.FilterChipRow
@@ -117,15 +118,22 @@ fun ClothingScreen(
                     }
                 }
 
-                uiState.items.isEmpty() -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = stringResource(R.string.clothing_empty),
-                            fontFamily = InterFont,
-                            color = ShugaiPlaceholder
+                uiState.filteredItems.isEmpty() -> {
+                    val isFiltering = searchQuery.isNotBlank() ||
+                        uiState.selectedCategoryId != null ||
+                        uiState.selectedSeasonId != null ||
+                        uiState.selectedColorId != null ||
+                        uiState.selectedMaterialId != null ||
+                        uiState.selectedLabelId != null
+                    if (!isFiltering) {
+                        EmptyState(
+                            title = stringResource(R.string.clothing_empty),
+                            hint = stringResource(R.string.clothing_empty_hint)
+                        )
+                    } else {
+                        EmptyState(
+                            title = stringResource(R.string.empty_search_title),
+                            hint = stringResource(R.string.empty_search_hint)
                         )
                     }
                 }

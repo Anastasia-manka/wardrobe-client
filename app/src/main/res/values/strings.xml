@@ -13,7 +13,7 @@
     <string name="save">Сохранить</string>
     <string name="cancel">Отмена</string>
     <string name="error_loading">Ошибка загрузки</string>
-    <string name="trips_empty">Нет поездок. Нажмите «+», чтобы добавить</string>
+    <string name="trips_empty">Поездок нет</string>
     <string name="trip_type_label">Тип поездки:</string>
     <string name="trip_climate_label">Климат:</string>
     <string name="trip_date_label">Дата:</string>
@@ -78,7 +78,7 @@
     <string name="outfit_save_button">Сохранить наряд</string>
     <string name="outfits_title">НАРЯДЫ</string>
     <string name="search_placeholder">Найти...</string>
-    <string name="outfits_empty">Нарядов пока нет</string>
+    <string name="outfits_empty">Нарядов нет</string>
     <string name="clothing_storage_label">Место хранения</string>
     <string name="clothing_storage_placeholder">Например: шкаф, 2-я полка</string>
     <string name="clothing_category_label">Категория</string>
@@ -103,7 +103,8 @@
     <string name="filter_title">ФИЛЬТР</string>
     <string name="filter_categories">Категории</string>
     <string name="filter_reset">Сбросить фильтры</string>
-    <string name="clothing_no_outfits">Вещь не используется в нарядах</string>
+    <string name="clothing_no_compatible">Сочетаний нет</string>
+    <string name="clothing_no_outfits">Нарядов нет</string>
     <string name="clothing_match_button">Подобрать одежду</string>
     <string name="clothing_photo_camera">Камера</string>
     <string name="clothing_photo_gallery">Галерея</string>
@@ -121,8 +122,14 @@
     <string name="visual_search_source_gallery">Галерея</string>
     <string name="visual_search_source_camera">Камера</string>
     <string name="visual_search_source_cancel">Отмена</string>
-    <string name="visual_search_empty">Похожие вещи не найдены</string>
+    <string name="visual_search_empty">Похожих вещей нет</string>
     <string name="visual_search_results_label">Вещи</string>
     <string name="clothing_storage_not_set">Не задано</string>
     <string name="clothing_comment_absent">Отсутствует</string>
+    <string name="clothing_empty_hint">Нажмите «+», чтобы добавить первую вещь</string>
+    <string name="outfits_empty_hint">Нажмите «+», чтобы собрать первый наряд</string>
+    <string name="trips_empty_hint">Нажмите «+», чтобы запланировать поездку</string>
+    <string name="empty_search_title">Ничего не найдено</string>
+    <string name="empty_search_hint">Попробуйте изменить запрос или сбросить фильтры</string>
+    <string name="visual_search_empty_hint">Попробуйте загрузить другое фото</string>
 </resources>
