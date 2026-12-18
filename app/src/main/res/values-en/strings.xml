@@ -133,4 +133,16 @@
     <string name="empty_search_title">Nothing found</string>
     <string name="empty_search_hint">Try changing your search or resetting filters</string>
     <string name="visual_search_empty_hint">Try uploading another photo</string>
+    <string name="error_no_internet">No internet connection</string>
+    <string name="error_server_unavailable">The server isn\'t responding. Try again later</string>
+    <string name="error_invalid_credentials">Incorrect email or password</string>
+    <string name="error_email_taken">This email is already registered</string>
+    <string name="error_session_expired">Your session has expired. Sign in again</string>
+    <string name="error_not_found">Data not found</string>
+    <string name="error_conflict">This action isn\'t available right now</string>
+    <string name="error_bad_request">Check the entered data</string>
+    <string name="error_server">Something went wrong. Try again</string>
+    <string name="error_fill_all_fields">Fill in all fields</string>
+    <string name="error_invalid_email">Enter a valid email</string>
+    <string name="error_passwords_mismatch">Passwords don\'t match</string>
 </resources>

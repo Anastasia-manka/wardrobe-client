@@ -128,6 +128,7 @@ fun LoginScreen(
                 AppTextField(
                     value = uiState.email,
                     onValueChange = viewModel::onEmailChange,
+                    isError = uiState.emailError,
                     placeholder = stringResource(R.string.login_email_label),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
                 )
@@ -135,6 +136,7 @@ fun LoginScreen(
                 AppTextField(
                     value = uiState.password,
                     onValueChange = viewModel::onPasswordChange,
+                    isError = uiState.passwordError,
                     placeholder = stringResource(R.string.login_password_label),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     visualTransformation = if (passwordVisible)
@@ -151,16 +153,6 @@ fun LoginScreen(
                             tint = ShugaiPlaceholder
                         )
                     }
-                )
-            }
-
-            if (uiState.error != null) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = uiState.error!!,
-                    color = MaterialTheme.colorScheme.error,
-                    fontFamily = InterFont,
-                    fontSize = 13.sp
                 )
             }
 

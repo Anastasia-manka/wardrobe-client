@@ -157,6 +157,7 @@ fun RegisterScreen(
                 AppTextField(
                     value = uiState.email,
                     onValueChange = viewModel::onEmailChange,
+                    isError = uiState.emailError,
                     placeholder = stringResource(R.string.login_email_label),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
                 )
@@ -196,6 +197,7 @@ fun RegisterScreen(
                 AppTextField(
                     value = uiState.passwordConfirm,
                     onValueChange = viewModel::onPasswordConfirmChange,
+                    isError = uiState.passwordConfirmError,
                     placeholder = stringResource(R.string.register_confirm_password_label),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     visualTransformation = if (passwordConfirmVisible)
@@ -212,16 +214,6 @@ fun RegisterScreen(
                             tint = ShugaiPlaceholder
                         )
                     }
-                )
-            }
-
-            if (uiState.error != null) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = uiState.error!!,
-                    color = MaterialTheme.colorScheme.error,
-                    fontFamily = InterFont,
-                    fontSize = 13.sp
                 )
             }
 

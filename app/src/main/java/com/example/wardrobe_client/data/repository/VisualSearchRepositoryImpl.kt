@@ -1,5 +1,7 @@
 package com.example.wardrobe_client.data.repository
 
+import kotlin.coroutines.cancellation.CancellationException
+import com.example.wardrobe_client.data.remote.error.toAppError
 import com.example.wardrobe_client.data.remote.api.VisualSearchApi
 import com.example.wardrobe_client.data.mapper.toClothingItem
 import com.example.wardrobe_client.domain.model.ClothingItem
@@ -16,7 +18,15 @@ class VisualSearchRepositoryImpl @Inject constructor(
     private val api: VisualSearchApi
 ) : VisualSearchRepository {
 
-    override suspend fun searchByImage(imageFile: File): VisualSearchResult {
+    override suspend fun searchByImage(imageFile: File): VisualSearchResult = try {
+        search(imageFile)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Throwable) {
+        throw e.toAppError()
+    }
+
+    private suspend fun search(imageFile: File): VisualSearchResult {
         val requestBody = imageFile.asRequestBody("image/*".toMediaTypeOrNull())
         val part = MultipartBody.Part.createFormData("image", imageFile.name, requestBody)
         val response = api.searchByImage(part)

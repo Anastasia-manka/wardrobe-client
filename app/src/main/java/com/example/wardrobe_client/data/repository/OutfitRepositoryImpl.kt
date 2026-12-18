@@ -1,5 +1,6 @@
 package com.example.wardrobe_client.data.repository
 
+import com.example.wardrobe_client.data.remote.error.safeCall
 import com.example.wardrobe_client.data.local.dao.OutfitDao
 import com.example.wardrobe_client.data.mapper.toDomain
 import com.example.wardrobe_client.data.mapper.toEntity
@@ -18,7 +19,7 @@ class OutfitRepositoryImpl @Inject constructor(
     private val outfitDao: OutfitDao
 ) : OutfitRepository {
 
-    override suspend fun getOutfits(): Result<List<Outfit>> = runCatching {
+    override suspend fun getOutfits(): Result<List<Outfit>> = safeCall {
         try {
             val outfits = outfitApi.getOutfits()
             outfitDao.insertAll(outfits.map { it.toEntity() })
@@ -28,7 +29,7 @@ class OutfitRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun getOutfit(id: String): Result<Outfit> = runCatching {
+    override suspend fun getOutfit(id: String): Result<Outfit> = safeCall {
         try {
             val outfit = outfitApi.getOutfit(id)
             outfitDao.insert(outfit.toEntity())
@@ -43,7 +44,7 @@ class OutfitRepositoryImpl @Inject constructor(
         coverUrl: String,
         styleId: String,
         items: List<OutfitItem>
-    ): Result<Outfit> = runCatching {
+    ): Result<Outfit> = safeCall {
         val request = CreateOutfitRequestDto(
             coverUrl = coverUrl,
             styleId = styleId,
@@ -64,7 +65,7 @@ class OutfitRepositoryImpl @Inject constructor(
         coverUrl: String,
         styleId: String,
         items: List<OutfitItem>
-    ): Result<Outfit> = runCatching {
+    ): Result<Outfit> = safeCall {
         val request = CreateOutfitRequestDto(
             coverUrl = coverUrl,
             styleId = styleId,
@@ -80,7 +81,7 @@ class OutfitRepositoryImpl @Inject constructor(
         updated.toDomain()
     }
 
-    override suspend fun deleteOutfit(id: String): Result<Unit> = runCatching {
+    override suspend fun deleteOutfit(id: String): Result<Unit> = safeCall {
         outfitApi.deleteOutfit(id)
         outfitDao.deleteById(id)
     }

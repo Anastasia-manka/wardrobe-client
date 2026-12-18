@@ -1,5 +1,10 @@
 package com.example.wardrobe_client
 
+import com.example.wardrobe_client.presentation.message.AppMessageHost
+import com.example.wardrobe_client.presentation.MainViewModel
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.ui.Alignment
+import androidx.compose.runtime.LaunchedEffect
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -38,6 +43,18 @@ class MainActivity : ComponentActivity() {
         setContent {
             ShugaiTheme {
                 val navController = rememberNavController()
+                val mainViewModel: MainViewModel = hiltViewModel()
+
+                LaunchedEffect(Unit) {
+                    mainViewModel.sessionExpired.collect {
+                        mainViewModel.onSessionExpired()
+                        if (navController.currentDestination?.route != Screen.Login.route) {
+                            navController.navigate(Screen.Login.route) {
+                                popUpTo(navController.graph.id) { inclusive = true }
+                            }
+                        }
+                    }
+                }
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
                 val currentRoute = navBackStackEntry?.destination?.route
 
@@ -50,39 +67,46 @@ class MainActivity : ComponentActivity() {
                     else -> null
                 }
 
-                Scaffold(
-                    containerColor = Color.Transparent,
-                    contentWindowInsets = WindowInsets(0),
-                    bottomBar = {
-                        if (showBottomBar) {
-                            BottomNavBar(navController = navController)
-                        }
-                    },
-                    floatingActionButton = {
-                        if (fabRoute != null) {
-                            FloatingActionButton(
-                                onClick = { navController.navigate(fabRoute!!) },
-                                containerColor = ShugaiBluePrimary,
-                                contentColor = ShugaiTextOnPrimary,
-                                shape = RoundedCornerShape(30.dp),
-                                modifier = Modifier.size(61.dp, 60.dp)
-                            ) {
-                                Icon(Icons.Default.Add, contentDescription = "Добавить")
+                Box(modifier = Modifier.fillMaxSize()) {
+                    Scaffold(
+                        containerColor = Color.Transparent,
+                        contentWindowInsets = WindowInsets(0),
+                        bottomBar = {
+                            if (showBottomBar) {
+                                BottomNavBar(navController = navController)
                             }
+                        },
+                        floatingActionButton = {
+                            if (fabRoute != null) {
+                                FloatingActionButton(
+                                    onClick = { navController.navigate(fabRoute!!) },
+                                    containerColor = ShugaiBluePrimary,
+                                    contentColor = ShugaiTextOnPrimary,
+                                    shape = RoundedCornerShape(30.dp),
+                                    modifier = Modifier.size(61.dp, 60.dp)
+                                ) {
+                                    Icon(Icons.Default.Add, contentDescription = "Добавить")
+                                }
+                            }
+                        },
+                        floatingActionButtonPosition = FabPosition.End
+                    ) { paddingValues ->
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(paddingValues)
+                        ) {
+                            AppNavGraph(
+                                navController = navController,
+                                startDestination = Screen.Login.route
+                            )
                         }
-                    },
-                    floatingActionButtonPosition = FabPosition.End
-                ) { paddingValues ->
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(paddingValues)
-                    ) {
-                        AppNavGraph(
-                            navController = navController,
-                            startDestination = Screen.Login.route
-                        )
                     }
+
+                    AppMessageHost(
+                        messages = mainViewModel.messages,
+                        modifier = Modifier.align(Alignment.TopCenter)
+                    )
                 }
             }
         }

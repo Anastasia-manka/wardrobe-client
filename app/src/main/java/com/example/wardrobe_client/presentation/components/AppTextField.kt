@@ -1,5 +1,6 @@
 package com.example.wardrobe_client.presentation.components
 
+import com.example.wardrobe_client.presentation.theme.ShugaiDanger
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -40,7 +41,8 @@ fun AppTextField(
     modifier: Modifier = Modifier,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
-    trailingContent: (@Composable () -> Unit)? = null
+    trailingContent: (@Composable () -> Unit)? = null,
+    isError: Boolean = false
 ) {
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(30.dp)
@@ -62,7 +64,15 @@ fun AppTextField(
             .height(51.dp)
             .onFocusChanged { focused = it.isFocused }
             .clip(shape)
-            .border(1.5.dp, if (focused) ShugaiBluePrimary else Color(0xFFD9D9D9), shape)
+            .border(
+                1.5.dp,
+                when {
+                    isError -> ShugaiDanger
+                    focused -> ShugaiBluePrimary
+                    else -> Color(0xFFD9D9D9)
+                },
+                shape
+            )
             .background(Color.White)
             .padding(start = 16.dp, end = if (trailingContent != null) 4.dp else 16.dp),
         decorationBox = { innerTextField ->

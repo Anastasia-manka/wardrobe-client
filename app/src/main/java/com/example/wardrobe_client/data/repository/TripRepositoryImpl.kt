@@ -1,5 +1,6 @@
 package com.example.wardrobe_client.data.repository
 
+import com.example.wardrobe_client.data.remote.error.safeCall
 import com.example.wardrobe_client.data.local.dao.TripDao
 import com.example.wardrobe_client.data.mapper.toDomain
 import com.example.wardrobe_client.data.mapper.toEntity
@@ -17,7 +18,7 @@ class TripRepositoryImpl @Inject constructor(
     private val tripDao: TripDao
 ) : TripRepository {
 
-    override suspend fun getTrips(): Result<List<Trip>> = runCatching {
+    override suspend fun getTrips(): Result<List<Trip>> = safeCall {
         try {
             val trips = tripApi.getTrips()
             tripDao.insertAll(trips.map { it.toEntity() })
@@ -27,7 +28,7 @@ class TripRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun getTrip(id: String): Result<Trip> = runCatching {
+    override suspend fun getTrip(id: String): Result<Trip> = safeCall {
         try {
             val trip = tripApi.getTrip(id)
             tripDao.insert(trip.toEntity())
@@ -38,7 +39,7 @@ class TripRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun createTrip(trip: Trip): Result<Trip> = runCatching {
+    override suspend fun createTrip(trip: Trip): Result<Trip> = safeCall {
         val request = CreateTripRequestDto(
             name = trip.name,
             tripDate = trip.tripDate,
@@ -52,7 +53,7 @@ class TripRepositoryImpl @Inject constructor(
         created.toDomain()
     }
 
-    override suspend fun updateTrip(id: String, trip: Trip): Result<Trip> = runCatching {
+    override suspend fun updateTrip(id: String, trip: Trip): Result<Trip> = safeCall {
         val request = CreateTripRequestDto(
             name = trip.name,
             tripDate = trip.tripDate,
@@ -66,12 +67,12 @@ class TripRepositoryImpl @Inject constructor(
         updated.toDomain()
     }
 
-    override suspend fun deleteTrip(id: String): Result<Unit> = runCatching {
+    override suspend fun deleteTrip(id: String): Result<Unit> = safeCall {
         tripApi.deleteTrip(id)
         tripDao.deleteById(id)
     }
 
-    override suspend fun addItemToTrip(tripId: String, itemId: String): Result<Unit> = runCatching {
+    override suspend fun addItemToTrip(tripId: String, itemId: String): Result<Unit> = safeCall {
         tripApi.addItemToTrip(tripId, AddTripItemRequestDto(itemId))
     }
 
@@ -79,11 +80,11 @@ class TripRepositoryImpl @Inject constructor(
         tripId: String,
         itemId: String,
         isPacked: Boolean
-    ): Result<Unit> = runCatching {
+    ): Result<Unit> = safeCall {
         tripApi.updatePackingStatus(tripId, itemId, UpdatePackingStatusRequestDto(isPacked))
     }
 
-    override suspend fun removeItemFromTrip(tripId: String, itemId: String): Result<Unit> = runCatching {
+    override suspend fun removeItemFromTrip(tripId: String, itemId: String): Result<Unit> = safeCall {
         tripApi.removeItemFromTrip(tripId, itemId)
     }
 }

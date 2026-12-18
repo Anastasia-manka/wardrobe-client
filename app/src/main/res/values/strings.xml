@@ -132,4 +132,16 @@
     <string name="empty_search_title">Ничего не найдено</string>
     <string name="empty_search_hint">Попробуйте изменить запрос или сбросить фильтры</string>
     <string name="visual_search_empty_hint">Попробуйте загрузить другое фото</string>
+    <string name="error_no_internet">Нет подключения к интернету</string>
+    <string name="error_server_unavailable">Сервер не отвечает. Попробуйте позже</string>
+    <string name="error_invalid_credentials">Неверная почта или пароль</string>
+    <string name="error_email_taken">Эта почта уже зарегистрирована</string>
+    <string name="error_session_expired">Сессия истекла. Войдите снова</string>
+    <string name="error_not_found">Данные не найдены</string>
+    <string name="error_conflict">Сейчас это действие недоступно</string>
+    <string name="error_bad_request">Проверьте введённые данные</string>
+    <string name="error_server">Что-то пошло не так. Попробуйте ещё раз</string>
+    <string name="error_fill_all_fields">Заполните все поля</string>
+    <string name="error_invalid_email">Введите корректную почту</string>
+    <string name="error_passwords_mismatch">Пароли не совпадают</string>
 </resources>

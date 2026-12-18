@@ -1,5 +1,8 @@
 package com.example.wardrobe_client.data.repository
 
+import retrofit2.HttpException
+import com.example.wardrobe_client.domain.model.AppError
+import com.example.wardrobe_client.data.remote.error.safeCall
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -19,6 +22,8 @@ class AuthRepositoryImpl @Inject constructor(
 
     companion object {
         private val TOKEN_KEY = stringPreferencesKey("jwt_token")
+        private val INVALID_CREDENTIALS_CODES = setOf(400, 401, 403, 404)
+        private val EMAIL_TAKEN_MARKERS = listOf("exist", "already", "taken", "занят", "существ", "зарегистр")
     }
 
     override suspend fun register(
@@ -26,17 +31,30 @@ class AuthRepositoryImpl @Inject constructor(
         name: String,
         gender: String,
         password: String
-    ): Result<String> = runCatching {
-        val response = authApi.register(RegisterRequestDto(email, name, gender, password))
-        response.token
+    ): Result<String> = safeCall {
+        try {
+            authApi.register(RegisterRequestDto(email, name, gender, password)).token
+        } catch (e: HttpException) {
+            throw if (e.isEmailTaken()) AppError.EmailTaken else e
+        }
     }
 
-    override suspend fun login(email: String, password: String): Result<String> = runCatching {
-        val response = authApi.login(LoginRequestDto(email, password))
-        response.token
+    override suspend fun login(email: String, password: String): Result<String> = safeCall {
+        try {
+            authApi.login(LoginRequestDto(email, password)).token
+        } catch (e: HttpException) {
+            throw if (e.code() in INVALID_CREDENTIALS_CODES) AppError.InvalidCredentials else e
+        }
     }
 
-    override suspend fun deleteAccount(): Result<Unit> = runCatching {
+    private fun HttpException.isEmailTaken(): Boolean {
+        if (code() == 409) return true
+        if (code() != 400) return false
+        val body = response()?.errorBody()?.string().orEmpty().lowercase()
+        return EMAIL_TAKEN_MARKERS.any { it in body }
+    }
+
+    override suspend fun deleteAccount(): Result<Unit> = safeCall {
         authApi.deleteAccount()
     }
 

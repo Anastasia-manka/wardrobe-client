@@ -1,5 +1,6 @@
 package com.example.wardrobe_client.data.repository
 
+import com.example.wardrobe_client.data.remote.error.safeCall
 import com.example.wardrobe_client.data.local.dao.ClothingItemDao
 import com.example.wardrobe_client.data.mapper.toDomain
 import com.example.wardrobe_client.data.mapper.toEntity
@@ -24,7 +25,7 @@ class ClothingItemRepositoryImpl @Inject constructor(
         colorId: String?,
         materialId: String?,
         labelId: String?
-    ): Result<List<ClothingItem>> = runCatching {
+    ): Result<List<ClothingItem>> = safeCall {
         try {
             val items = clothingItemApi.getItems(categoryId, seasonId, colorId, materialId, labelId)
             clothingItemDao.insertAll(items.map { it.toEntity() })
@@ -34,7 +35,7 @@ class ClothingItemRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun getItem(id: String): Result<ClothingItem> = runCatching {
+    override suspend fun getItem(id: String): Result<ClothingItem> = safeCall {
         try {
             val item = clothingItemApi.getItem(id)
             clothingItemDao.insert(item.toEntity())
@@ -45,7 +46,7 @@ class ClothingItemRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun createItem(item: ClothingItem, imageUrl: String): Result<ClothingItem> = runCatching {
+    override suspend fun createItem(item: ClothingItem, imageUrl: String): Result<ClothingItem> = safeCall {
         val request = CreateClothingItemRequestDto(
             imageUrl = imageUrl,
             categoryId = item.categoryId,
@@ -61,7 +62,7 @@ class ClothingItemRepositoryImpl @Inject constructor(
         created.toDomain()
     }
 
-    override suspend fun updateItem(id: String, item: ClothingItem, imageUrl: String?): Result<ClothingItem> = runCatching {
+    override suspend fun updateItem(id: String, item: ClothingItem, imageUrl: String?): Result<ClothingItem> = safeCall {
         val request = CreateClothingItemRequestDto(
             imageUrl = imageUrl ?: item.imageUrl,
             categoryId = item.categoryId,
@@ -77,31 +78,31 @@ class ClothingItemRepositoryImpl @Inject constructor(
         updated.toDomain()
     }
 
-    override suspend fun deleteItem(id: String): Result<Unit> = runCatching {
+    override suspend fun deleteItem(id: String): Result<Unit> = safeCall {
         clothingItemApi.deleteItem(id)
         clothingItemDao.deleteById(id)
     }
 
-    override suspend fun getTemplateItems(): Result<List<TemplateItem>> = runCatching {
+    override suspend fun getTemplateItems(): Result<List<TemplateItem>> = safeCall {
         clothingItemApi.getTemplateItems().map { it.toDomain() }
     }
 
-    override suspend fun createItemsFromTemplates(templateIds: List<String>): Result<Unit> = runCatching {
+    override suspend fun createItemsFromTemplates(templateIds: List<String>): Result<Unit> = safeCall {
         clothingItemApi.createItemsFromTemplates(CreateFromTemplatesRequestDto(templateIds))
     }
 
-    override suspend fun getCompatibleItems(id: String, categoryGroupId: String?): Result<List<ClothingItem>> = runCatching {
+    override suspend fun getCompatibleItems(id: String, categoryGroupId: String?): Result<List<ClothingItem>> = safeCall {
         clothingItemApi.getCompatibleItems(id, categoryGroupId).map { it.toDomain() }
     }
 
-    override suspend fun addCompatibility(itemId: String, compatibleItemId: String): Result<Unit> = runCatching {
+    override suspend fun addCompatibility(itemId: String, compatibleItemId: String): Result<Unit> = safeCall {
         clothingItemApi.addCompatibility(itemId, mapOf("compatibleItemId" to compatibleItemId))
     }
 
-    override suspend fun getItemOutfits(id: String): Result<List<Outfit>> = runCatching {
+    override suspend fun getItemOutfits(id: String): Result<List<Outfit>> = safeCall {
         clothingItemApi.getItemOutfits(id).map { it.toDomain() }
     }
-    override suspend fun deleteCompatibility(itemId: String, compatibleItemId: String): Result<Unit> = runCatching {
+    override suspend fun deleteCompatibility(itemId: String, compatibleItemId: String): Result<Unit> = safeCall {
         clothingItemApi.deleteCompatibility(itemId, compatibleItemId)
     }
 }

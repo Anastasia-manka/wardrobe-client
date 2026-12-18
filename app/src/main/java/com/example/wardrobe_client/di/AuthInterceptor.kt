@@ -1,6 +1,8 @@
 package com.example.wardrobe_client.di
 
 
+import com.example.wardrobe_client.data.session.SessionRepositoryImpl
+import androidx.datastore.preferences.core.edit
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -12,11 +14,13 @@ import okhttp3.Response
 import javax.inject.Inject
 
 class AuthInterceptor @Inject constructor(
-    private val dataStore: DataStore<Preferences>
+    private val dataStore: DataStore<Preferences>,
+    private val sessionRepository: SessionRepositoryImpl
 ) : Interceptor {
 
     companion object {
         private val TOKEN_KEY = stringPreferencesKey("jwt_token")
+        private val AUTH_PATHS = listOf("auth/login", "auth/register")
     }
 
     override fun intercept(chain: Interceptor.Chain): Response {
@@ -30,6 +34,14 @@ class AuthInterceptor @Inject constructor(
         } else {
             chain.request()
         }
-        return chain.proceed(request)
+        val response = chain.proceed(request)
+        val path = request.url.encodedPath
+        if (response.code == 401 && token != null && AUTH_PATHS.none { path.endsWith(it) }) {
+            runBlocking {
+                dataStore.edit { it.remove(TOKEN_KEY) }
+            }
+            sessionRepository.notifySessionExpired()
+        }
+        return response
     }
 }

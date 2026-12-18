@@ -1,5 +1,7 @@
 package com.example.wardrobe_client.di
 
+import com.example.wardrobe_client.domain.repository.SessionRepository
+import com.example.wardrobe_client.data.session.SessionRepositoryImpl
 import com.example.wardrobe_client.data.remote.api.VisualSearchApi
 import com.example.wardrobe_client.data.repository.AuthRepositoryImpl
 import com.example.wardrobe_client.data.repository.ClothingItemRepositoryImpl
@@ -53,4 +55,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindVisualSearchRepository(impl: VisualSearchRepositoryImpl): VisualSearchRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindSessionRepository(impl: SessionRepositoryImpl): SessionRepository
 }
