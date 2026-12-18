@@ -1,5 +1,6 @@
 package com.example.wardrobe_client.presentation.screens.outfits
 
+import com.example.wardrobe_client.presentation.theme.ShugaiDanger
 import com.example.wardrobe_client.presentation.components.RoundIconButton
 import androidx.compose.foundation.shape.CircleShape
 import android.graphics.Bitmap
@@ -188,7 +189,11 @@ fun OutfitEditorScreen(
                         .fillMaxWidth()
                         .height(51.dp)
                         .clip(RoundedCornerShape(30.dp))
-                        .border(1.5.dp, Color(0xFFD9D9D9), RoundedCornerShape(30.dp))
+                        .border(
+                            1.5.dp,
+                            if (uiState.styleError) ShugaiDanger else Color(0xFFD9D9D9),
+                            RoundedCornerShape(30.dp)
+                        )
                         .background(Color.White)
                         .clickable { showStylePicker = true }
                         .padding(horizontal = 16.dp),
@@ -211,15 +216,6 @@ fun OutfitEditorScreen(
                     )
                 }
 
-                if (uiState.error != null) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = uiState.error!!,
-                        color = ShugaiError,
-                        fontSize = 13.sp,
-                        fontFamily = InterFont
-                    )
-                }
             }
 
             Spacer(modifier = Modifier.weight(1f))

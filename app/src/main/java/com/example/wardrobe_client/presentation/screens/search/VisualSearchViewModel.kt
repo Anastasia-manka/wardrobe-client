@@ -1,5 +1,7 @@
 package com.example.wardrobe_client.presentation.screens.search
 
+import kotlin.coroutines.cancellation.CancellationException
+import com.example.wardrobe_client.presentation.message.AppMessageBus
 import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
@@ -32,7 +34,8 @@ data class VisualSearchUiState(
 @HiltViewModel
 class VisualSearchViewModel @Inject constructor(
     private val visualSearchUseCase: VisualSearchUseCase,
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val messageBus: AppMessageBus
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(VisualSearchUiState())
@@ -66,14 +69,11 @@ class VisualSearchViewModel @Inject constructor(
                         hasSearched = true
                     )
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        hasSearched = true,
-                        error = e.message
-                    )
-                }
+                _uiState.update { it.copy(isLoading = false, hasSearched = false) }
+                messageBus.showError(e)
             }
         }
     }

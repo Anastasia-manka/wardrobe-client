@@ -1,5 +1,6 @@
 package com.example.wardrobe_client.presentation.screens.trips
 
+import com.example.wardrobe_client.presentation.theme.ShugaiDanger
 import com.example.wardrobe_client.presentation.components.AppDropdownField
 import com.example.wardrobe_client.presentation.components.clearFocusOnTap
 import androidx.compose.ui.draw.clip
@@ -111,13 +112,15 @@ fun AddTripScreen(
                 TripTextField(
                     value = uiState.name,
                     placeholder = stringResource(R.string.trip_name_placeholder),
-                    onValueChange = viewModel::onNameChange
+                    onValueChange = viewModel::onNameChange,
+                    isError = TripFormField.Name in uiState.invalidFields
                 )
 
                 TripDateField(
                     value = uiState.tripDate,
                     placeholder = stringResource(R.string.trip_date_placeholder),
-                    onDateSelected = viewModel::onDateChange
+                    onDateSelected = viewModel::onDateChange,
+                    isError = TripFormField.Date in uiState.invalidFields
                 )
 
                 uiState.references?.let { refs ->
@@ -125,14 +128,16 @@ fun AddTripScreen(
                         value = refs.tripTypes.find { it.id == uiState.tripTypeId }?.name ?: "",
                         placeholder = stringResource(R.string.trip_type_placeholder),
                         items = refs.tripTypes,
-                        onItemSelected = { viewModel.onTripTypeChange(it.id) }
+                        onItemSelected = { viewModel.onTripTypeChange(it.id) },
+                        isError = TripFormField.Type in uiState.invalidFields
                     )
 
                     TripDropdownField(
                         value = refs.climates.find { it.id == uiState.climateId }?.name ?: "",
                         placeholder = stringResource(R.string.trip_climate_placeholder),
                         items = refs.climates,
-                        onItemSelected = { viewModel.onClimateChange(it.id) }
+                        onItemSelected = { viewModel.onClimateChange(it.id) },
+                        isError = TripFormField.Climate in uiState.invalidFields
                     )
 
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -159,7 +164,7 @@ fun AddTripScreen(
                             text = stringResource(R.string.trip_luggage_label),
                             fontFamily = InterFont,
                             fontSize = 14.sp,
-                            color = ShugaiBluePrimary
+                            color = if (TripFormField.Luggage in uiState.invalidFields) ShugaiDanger else ShugaiBluePrimary
                         )
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             refs.luggageTypes.forEach { luggage ->
@@ -172,15 +177,6 @@ fun AddTripScreen(
                             }
                         }
                     }
-                }
-
-                if (uiState.error != null) {
-                    Text(
-                        text = uiState.error ?: "",
-                        fontFamily = InterFont,
-                        fontSize = 14.sp,
-                        color = Color(0xFF99111A)
-                    )
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -251,7 +247,8 @@ private fun AddTripHeader(onBack: () -> Unit) {
 private fun TripTextField(
     value: String,
     placeholder: String,
-    onValueChange: (String) -> Unit
+    onValueChange: (String) -> Unit,
+    isError: Boolean = false
 ) {
     androidx.compose.material3.OutlinedTextField(
         value = value,
@@ -267,11 +264,15 @@ private fun TripTextField(
         },
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(30.dp),
+        isError = isError,
         colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
             unfocusedBorderColor = Color(0xFFD9D9D9),
             focusedBorderColor = ShugaiBluePrimary,
+            errorBorderColor = ShugaiDanger,
             unfocusedContainerColor = Color.White,
-            focusedContainerColor = Color.White
+            focusedContainerColor = Color.White,
+            errorContainerColor = Color.White,
+            errorCursorColor = ShugaiBluePrimary
         ),
         singleLine = true
     )
@@ -281,7 +282,8 @@ private fun TripTextField(
 private fun TripDateField(
     value: String,
     placeholder: String,
-    onDateSelected: (String) -> Unit
+    onDateSelected: (String) -> Unit,
+    isError: Boolean = false
 ) {
     val context = LocalContext.current
     val calendar = Calendar.getInstance()
@@ -303,7 +305,7 @@ private fun TripDateField(
             .fillMaxWidth()
             .height(51.dp)
             .clip(RoundedCornerShape(30.dp))
-            .border(1.5.dp, Color(0xFFD9D9D9), RoundedCornerShape(30.dp))
+            .border(1.5.dp, if (isError) ShugaiDanger else Color(0xFFD9D9D9), RoundedCornerShape(30.dp))
             .background(Color.White)
             .clickable { datePicker.show() }
             .padding(horizontal = 16.dp),
@@ -331,13 +333,15 @@ private fun TripDropdownField(
     value: String,
     placeholder: String,
     items: List<ReferenceItem>,
-    onItemSelected: (ReferenceItem) -> Unit
+    onItemSelected: (ReferenceItem) -> Unit,
+    isError: Boolean = false
 ) {
     AppDropdownField(
         value = value,
         placeholder = placeholder,
         options = items.map { it.name },
-        onSelect = { onItemSelected(items[it]) }
+        onSelect = { onItemSelected(items[it]) },
+        isError = isError
     )
 }
 

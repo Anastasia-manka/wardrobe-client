@@ -54,10 +54,17 @@ private const val MESSAGE_DURATION_MS = 3000L
 @Composable
 fun AppMessageHost(
     messages: Flow<AppMessage>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    persistentMessage: AppMessage? = null
 ) {
     var current by remember { mutableStateOf<AppMessage?>(null) }
     var visible by remember { mutableStateOf(false) }
+    var persistentDismissed by remember { mutableStateOf(false) }
+    var lastShown by remember { mutableStateOf<AppMessage?>(null) }
+
+    LaunchedEffect(persistentMessage) {
+        persistentDismissed = false
+    }
 
     LaunchedEffect(messages) {
         messages.collectLatest { message ->
@@ -72,16 +79,25 @@ fun AppMessageHost(
         }
     }
 
+    val shown = when {
+        visible -> current
+        persistentMessage != null && !persistentDismissed -> persistentMessage
+        else -> null
+    }
+    if (shown != null) lastShown = shown
+
     AnimatedVisibility(
-        visible = visible,
+        visible = shown != null,
         enter = slideInVertically { -it } + fadeIn(),
         exit = slideOutVertically { -it } + fadeOut(),
         modifier = modifier.fillMaxWidth()
     ) {
-        current?.let { message ->
+        lastShown?.let { message ->
             AppMessageCard(
                 message = message,
-                onDismiss = { visible = false }
+                onDismiss = {
+                    if (visible) visible = false else persistentDismissed = true
+                }
             )
         }
     }

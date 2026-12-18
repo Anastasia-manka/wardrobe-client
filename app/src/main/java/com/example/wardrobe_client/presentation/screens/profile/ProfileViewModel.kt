@@ -1,5 +1,6 @@
 package com.example.wardrobe_client.presentation.screens.profile
 
+import com.example.wardrobe_client.presentation.message.AppMessageBus
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.wardrobe_client.domain.model.User
@@ -28,7 +29,8 @@ class ProfileViewModel @Inject constructor(
     private val getProfileUseCase: GetProfileUseCase,
     private val updateProfileUseCase: UpdateProfileUseCase,
     private val logoutUseCase: LogoutUseCase,
-    private val deleteAccountUseCase: DeleteAccountUseCase
+    private val deleteAccountUseCase: DeleteAccountUseCase,
+    private val messageBus: AppMessageBus
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileUiState())
@@ -46,10 +48,8 @@ class ProfileViewModel @Inject constructor(
                     _uiState.value = _uiState.value.copy(isLoading = false, user = user)
                 }
                 .onFailure { error ->
-                    _uiState.value = _uiState.value.copy(
-                        isLoading = false,
-                        error = error.message ?: "Ошибка загрузки"
-                    )
+                    _uiState.value = _uiState.value.copy(isLoading = false)
+                    messageBus.showError(error)
                 }
         }
     }
@@ -69,9 +69,7 @@ class ProfileViewModel @Inject constructor(
                     _uiState.value = _uiState.value.copy(isAccountDeleted = true)
                 }
                 .onFailure { error ->
-                    _uiState.value = _uiState.value.copy(
-                        error = error.message ?: "Ошибка удаления"
-                    )
+                    messageBus.showError(error)
                 }
         }
     }

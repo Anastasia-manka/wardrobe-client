@@ -93,17 +93,6 @@ fun ClothingItemDetailScreen(
         if (uiState.isDeleted) navController.popBackStack()
     }
 
-    if (uiState.deleteError != null) {
-        AlertDialog(
-            onDismissRequest = viewModel::clearDeleteError,
-            title = { Text(stringResource(R.string.clothing_delete_blocked_title)) },
-            text = { Text(uiState.deleteError!!) },
-            confirmButton = {
-                TextButton(onClick = viewModel::clearDeleteError) { Text("OK") }
-            }
-        )
-    }
-
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },

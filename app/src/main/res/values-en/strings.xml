@@ -145,4 +145,19 @@
     <string name="error_fill_all_fields">Fill in all fields</string>
     <string name="error_invalid_email">Enter a valid email</string>
     <string name="error_passwords_mismatch">Passwords don\'t match</string>
+    <string name="error_photo_upload">Couldn\'t upload the photo. Try again</string>
+    <string name="error_add_photo">Add a photo of the item</string>
+    <string name="error_select_category">Choose a category</string>
+    <string name="error_select_season">Choose a season</string>
+    <string name="error_select_color">Choose a color</string>
+    <string name="error_select_material">Choose a material</string>
+    <string name="error_add_outfit_items">Add at least one item to the canvas</string>
+    <string name="error_select_style">Choose an outfit style</string>
+    <string name="error_enter_trip_name">Enter a trip name</string>
+    <string name="error_select_trip_date">Choose a trip date</string>
+    <string name="error_select_trip_type">Choose a trip type</string>
+    <string name="error_select_climate">Choose a climate</string>
+    <string name="error_select_luggage">Choose a luggage type</string>
+    <string name="error_item_in_use">This item is used in outfits or trips</string>
+    <string name="network_restored">Connection restored</string>
 </resources>

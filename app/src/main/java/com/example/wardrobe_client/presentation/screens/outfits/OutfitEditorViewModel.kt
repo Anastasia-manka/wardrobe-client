@@ -1,5 +1,7 @@
 package com.example.wardrobe_client.presentation.screens.outfits
 
+import com.example.wardrobe_client.R
+import com.example.wardrobe_client.presentation.message.AppMessageBus
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -44,7 +46,7 @@ data class OutfitEditorUiState(
     val selectedStyleId: String = "",
     val isLoading: Boolean = false,
     val isSaved: Boolean = false,
-    val error: String? = null
+    val styleError: Boolean = false
 )
 
 @HiltViewModel
@@ -56,7 +58,8 @@ class OutfitEditorViewModel @Inject constructor(
     private val getClothingItemsUseCase: GetClothingItemsUseCase,
     private val getReferencesUseCase: GetReferencesUseCase,
     private val cloudinaryUploader: CloudinaryUploader,
-    savedStateHandle: SavedStateHandle
+    savedStateHandle: SavedStateHandle,
+    private val messageBus: AppMessageBus
 ) : ViewModel() {
 
     private val outfitId: String? = savedStateHandle["outfitId"]
@@ -144,7 +147,7 @@ class OutfitEditorViewModel @Inject constructor(
     }
 
     fun onStyleChange(styleId: String) {
-        _uiState.value = _uiState.value.copy(selectedStyleId = styleId)
+        _uiState.value = _uiState.value.copy(selectedStyleId = styleId, styleError = false)
     }
 
     fun saveWithCapture(canvasSize: Offset) {
@@ -152,26 +155,25 @@ class OutfitEditorViewModel @Inject constructor(
         val state = _uiState.value
 
         if (state.canvasItems.isEmpty()) {
-            _uiState.value = state.copy(error = "Добавьте хотя бы одну вещь на холст")
+            messageBus.showError(R.string.error_add_outfit_items)
             return
         }
         if (state.selectedStyleId.isBlank()) {
-            _uiState.value = state.copy(error = "Выберите стиль наряда")
+            _uiState.value = state.copy(styleError = true)
+            messageBus.showError(R.string.error_select_style)
             return
         }
 
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true, error = null)
+            _uiState.value = _uiState.value.copy(isLoading = true)
 
             val bitmap = withContext(Dispatchers.IO) {
                 renderCanvasToBitmap(state.canvasItems, canvasSize)
             }
 
             val coverUrl = uploadBitmap(bitmap) ?: run {
-                _uiState.value = _uiState.value.copy(
-                    isLoading = false,
-                    error = "Ошибка загрузки обложки"
-                )
+                _uiState.value = _uiState.value.copy(isLoading = false)
+                messageBus.showError(R.string.error_photo_upload)
                 return@launch
             }
 
@@ -195,10 +197,8 @@ class OutfitEditorViewModel @Inject constructor(
                     _uiState.value = _uiState.value.copy(isLoading = false, isSaved = true)
                 }
                 .onFailure { e ->
-                    _uiState.value = _uiState.value.copy(
-                        isLoading = false,
-                        error = e.message ?: "Ошибка сохранения"
-                    )
+                    _uiState.value = _uiState.value.copy(isLoading = false)
+                    messageBus.showError(e)
                 }
         }
     }

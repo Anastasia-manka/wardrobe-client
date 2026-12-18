@@ -1,5 +1,7 @@
 package com.example.wardrobe_client.presentation.screens.clothing
 
+import com.example.wardrobe_client.R
+import com.example.wardrobe_client.presentation.message.AppMessageBus
 import android.content.Context
 import android.net.Uri
 import androidx.core.content.FileProvider
@@ -23,6 +25,8 @@ import kotlinx.coroutines.launch
 import java.io.File
 import javax.inject.Inject
 
+enum class ClothingFormField { Photo, Category, Season, Color, Material }
+
 data class AddEditClothingItemUiState(
     val photoUri: Uri? = null,
     val existingImageUrl: String = "",
@@ -36,7 +40,7 @@ data class AddEditClothingItemUiState(
     val references: References? = null,
     val isLoading: Boolean = false,
     val isSaved: Boolean = false,
-    val error: String? = null
+    val invalidFields: Set<ClothingFormField> = emptySet()
 )
 
 @HiltViewModel
@@ -47,7 +51,8 @@ class AddEditClothingItemViewModel @Inject constructor(
     private val getClothingItemUseCase: GetClothingItemUseCase,
     private val getReferencesUseCase: GetReferencesUseCase,
     private val uploadImageUseCase: UploadImageUseCase,
-    savedStateHandle: SavedStateHandle
+    savedStateHandle: SavedStateHandle,
+    private val messageBus: AppMessageBus
 ) : ViewModel() {
 
     private val itemId: String? = savedStateHandle["itemId"]
@@ -103,28 +108,40 @@ class AddEditClothingItemViewModel @Inject constructor(
 
     fun onCameraPhotoTaken() {
         pendingCameraUri?.let { uri ->
-            _uiState.value = _uiState.value.copy(photoUri = uri, error = null)
+            _uiState.value = _uiState.value.copy(photoUri = uri, invalidFields = _uiState.value.invalidFields - ClothingFormField.Photo)
         }
     }
 
     fun onPhotoSelected(uri: Uri) {
-        _uiState.value = _uiState.value.copy(photoUri = uri, error = null)
+        _uiState.value = _uiState.value.copy(photoUri = uri, invalidFields = _uiState.value.invalidFields - ClothingFormField.Photo)
     }
 
     fun onCategoryChange(categoryId: String) {
-        _uiState.value = _uiState.value.copy(categoryId = categoryId)
+        _uiState.value = _uiState.value.copy(
+            categoryId = categoryId,
+            invalidFields = _uiState.value.invalidFields - ClothingFormField.Category
+        )
     }
 
     fun onSeasonChange(seasonId: String) {
-        _uiState.value = _uiState.value.copy(seasonId = seasonId)
+        _uiState.value = _uiState.value.copy(
+            seasonId = seasonId,
+            invalidFields = _uiState.value.invalidFields - ClothingFormField.Season
+        )
     }
 
     fun onColorChange(colorId: String) {
-        _uiState.value = _uiState.value.copy(colorId = colorId)
+        _uiState.value = _uiState.value.copy(
+            colorId = colorId,
+            invalidFields = _uiState.value.invalidFields - ClothingFormField.Color
+        )
     }
 
     fun onMaterialChange(materialId: String) {
-        _uiState.value = _uiState.value.copy(materialId = materialId)
+        _uiState.value = _uiState.value.copy(
+            materialId = materialId,
+            invalidFields = _uiState.value.invalidFields - ClothingFormField.Material
+        )
     }
 
     fun onLabelToggle(label: Label) {
@@ -145,37 +162,27 @@ class AddEditClothingItemViewModel @Inject constructor(
     fun save() {
         val state = _uiState.value
 
-        if (!isEditMode && state.photoUri == null) {
-            _uiState.value = state.copy(error = "Добавьте фото вещи")
-            return
+        val missing = buildList {
+            if (!isEditMode && state.photoUri == null) add(ClothingFormField.Photo)
+            if (state.categoryId.isBlank()) add(ClothingFormField.Category)
+            if (state.seasonId.isBlank()) add(ClothingFormField.Season)
+            if (state.colorId.isBlank()) add(ClothingFormField.Color)
+            if (state.materialId.isBlank()) add(ClothingFormField.Material)
         }
-        if (state.categoryId.isBlank()) {
-            _uiState.value = state.copy(error = "Выберите категорию")
-            return
-        }
-        if (state.seasonId.isBlank()) {
-            _uiState.value = state.copy(error = "Выберите сезон")
-            return
-        }
-        if (state.colorId.isBlank()) {
-            _uiState.value = state.copy(error = "Выберите цвет")
-            return
-        }
-        if (state.materialId.isBlank()) {
-            _uiState.value = state.copy(error = "Выберите материал")
+        if (missing.isNotEmpty()) {
+            _uiState.value = state.copy(invalidFields = missing.toSet())
+            messageBus.showError(missing.first().messageRes())
             return
         }
 
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true, error = null)
+            _uiState.value = _uiState.value.copy(isLoading = true)
 
             val imageUrl = if (state.photoUri != null) {
                 uploadImageUseCase(state.photoUri)
-                    .getOrElse { e ->
-                        _uiState.value = _uiState.value.copy(
-                            isLoading = false,
-                            error = "Ошибка загрузки фото: ${e.message}"
-                        )
+                    .getOrElse {
+                        _uiState.value = _uiState.value.copy(isLoading = false)
+                        messageBus.showError(R.string.error_photo_upload)
                         return@launch
                     }
             } else {
@@ -210,11 +217,17 @@ class AddEditClothingItemViewModel @Inject constructor(
                     _uiState.value = _uiState.value.copy(isLoading = false, isSaved = true)
                 }
                 .onFailure { e ->
-                    _uiState.value = _uiState.value.copy(
-                        isLoading = false,
-                        error = e.message ?: "Ошибка сохранения"
-                    )
+                    _uiState.value = _uiState.value.copy(isLoading = false)
+                    messageBus.showError(e)
                 }
         }
     }
+}
+
+private fun ClothingFormField.messageRes(): Int = when (this) {
+    ClothingFormField.Photo -> R.string.error_add_photo
+    ClothingFormField.Category -> R.string.error_select_category
+    ClothingFormField.Season -> R.string.error_select_season
+    ClothingFormField.Color -> R.string.error_select_color
+    ClothingFormField.Material -> R.string.error_select_material
 }

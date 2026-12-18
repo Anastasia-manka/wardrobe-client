@@ -98,15 +98,6 @@ fun TripsScreen(
                             color = ShugaiBluePrimary
                         )
                     }
-                    uiState.error != null -> {
-                        Text(
-                            text = uiState.error ?: "",
-                            modifier = Modifier.align(Alignment.Center).padding(horizontal = 24.dp),
-                            fontFamily = InterFont,
-                            fontSize = 16.sp,
-                            color = ShugaiTextSecondary
-                        )
-                    }
                     uiState.trips.isEmpty() -> {
                         EmptyState(
                             title = stringResource(R.string.trips_empty),

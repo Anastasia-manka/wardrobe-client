@@ -1,5 +1,6 @@
 package com.example.wardrobe_client.presentation.screens.trips
 
+import com.example.wardrobe_client.presentation.message.AppMessageBus
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -32,7 +33,8 @@ class TripDetailViewModel @Inject constructor(
     private val addItemToTripUseCase: AddItemToTripUseCase,
     private val updatePackingStatusUseCase: UpdatePackingStatusUseCase,
     private val removeItemFromTripUseCase: RemoveItemFromTripUseCase,
-    savedStateHandle: SavedStateHandle
+    savedStateHandle: SavedStateHandle,
+    private val messageBus: AppMessageBus
 ) : ViewModel() {
 
     private val tripId: String = checkNotNull(savedStateHandle["tripId"])
@@ -52,10 +54,8 @@ class TripDetailViewModel @Inject constructor(
                     _uiState.value = _uiState.value.copy(isLoading = false, trip = trip)
                 }
                 .onFailure { error ->
-                    _uiState.value = _uiState.value.copy(
-                        isLoading = false,
-                        error = error.message ?: "Ошибка загрузки"
-                    )
+                    _uiState.value = _uiState.value.copy(isLoading = false)
+                    messageBus.showError(error)
                 }
         }
     }

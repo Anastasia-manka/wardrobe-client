@@ -96,18 +96,6 @@ fun OutfitsScreen(
                         CircularProgressIndicator(color = ShugaiBluePrimary)
                     }
                 }
-                uiState.error != null -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = uiState.error!!,
-                            fontFamily = InterFont,
-                            color = ShugaiPlaceholder
-                        )
-                    }
-                }
                 uiState.filteredOutfits.isEmpty() -> {
                     if (uiState.outfits.isEmpty()) {
                         EmptyState(

@@ -1,5 +1,9 @@
 package com.example.wardrobe_client.presentation.screens.clothing
 
+import com.example.wardrobe_client.presentation.message.toMessageRes
+import com.example.wardrobe_client.domain.model.AppError
+import com.example.wardrobe_client.R
+import com.example.wardrobe_client.presentation.message.AppMessageBus
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -51,7 +55,8 @@ class ClothingItemDetailViewModel @Inject constructor(
     private val getCompatibleItemsUseCase: GetCompatibleItemsUseCase,
     private val getReferencesUseCase: GetReferencesUseCase,
     private val deleteCompatibilityUseCase: DeleteCompatibilityUseCase,
-    savedStateHandle: SavedStateHandle
+    savedStateHandle: SavedStateHandle,
+    private val messageBus: AppMessageBus
 ) : ViewModel() {
 
     private val itemId: String = checkNotNull(savedStateHandle["itemId"])
@@ -74,10 +79,8 @@ class ClothingItemDetailViewModel @Inject constructor(
                     _uiState.value = _uiState.value.copy(isLoading = false, item = item)
                 }
                 .onFailure { error ->
-                    _uiState.value = _uiState.value.copy(
-                        isLoading = false,
-                        error = error.message ?: "Ошибка загрузки"
-                    )
+                    _uiState.value = _uiState.value.copy(isLoading = false)
+                    messageBus.showError(error)
                 }
         }
     }
@@ -107,8 +110,8 @@ class ClothingItemDetailViewModel @Inject constructor(
                     _uiState.value = _uiState.value.copy(isDeleted = true)
                 }
                 .onFailure { error ->
-                    _uiState.value = _uiState.value.copy(
-                        deleteError = error.message ?: "Невозможно удалить вещь"
+                    messageBus.showError(
+                        if (error == AppError.Conflict) R.string.error_item_in_use else error.toMessageRes()
                     )
                 }
         }
@@ -227,10 +230,8 @@ class ClothingItemDetailViewModel @Inject constructor(
                     loadItem()
                 }
                 .onFailure { error ->
-                    _uiState.value = _uiState.value.copy(
-                        isSaving = false,
-                        error = error.message ?: "Ошибка сохранения"
-                    )
+                    _uiState.value = _uiState.value.copy(isSaving = false)
+                    messageBus.showError(error)
                 }
         }
     }

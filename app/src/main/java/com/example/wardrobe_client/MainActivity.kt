@@ -1,5 +1,8 @@
 package com.example.wardrobe_client
 
+import com.example.wardrobe_client.R
+import com.example.wardrobe_client.presentation.message.AppMessage
+import androidx.compose.runtime.collectAsState
 import com.example.wardrobe_client.presentation.message.AppMessageHost
 import com.example.wardrobe_client.presentation.MainViewModel
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -103,8 +106,11 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
+                    val isOnline by mainViewModel.isOnline.collectAsState()
+
                     AppMessageHost(
                         messages = mainViewModel.messages,
+                        persistentMessage = if (isOnline) null else OFFLINE_MESSAGE,
                         modifier = Modifier.align(Alignment.TopCenter)
                     )
                 }
@@ -112,3 +118,5 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
+private val OFFLINE_MESSAGE = AppMessage(R.string.error_no_internet)

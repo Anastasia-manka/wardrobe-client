@@ -1,5 +1,6 @@
 package com.example.wardrobe_client.presentation.screens.clothing
 
+import com.example.wardrobe_client.presentation.theme.ShugaiDanger
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -39,14 +40,15 @@ import com.example.wardrobe_client.presentation.theme.*
 fun PhotoPickerBlock(
     uri: Uri?,
     onGallery: () -> Unit,
-    onCamera: () -> Unit
+    onCamera: () -> Unit,
+    isError: Boolean = false
 ) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(200.dp)
             .clip(RoundedCornerShape(16.dp))
-            .border(1.5.dp, Color(0xFFD9D9D9), RoundedCornerShape(16.dp))
+            .border(1.5.dp, if (isError) ShugaiDanger else Color(0xFFD9D9D9), RoundedCornerShape(16.dp))
             .background(ShugaiSurface),
         contentAlignment = Alignment.Center
     ) {
@@ -171,7 +173,8 @@ fun AddItemSelectorField(
     label: String,
     value: String?,
     placeholder: String,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    isError: Boolean = false
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
@@ -186,7 +189,7 @@ fun AddItemSelectorField(
                 .fillMaxWidth()
                 .height(51.dp)
                 .clip(RoundedCornerShape(30.dp))
-                .border(1.5.dp, Color(0xFFD9D9D9), RoundedCornerShape(30.dp))
+                .border(1.5.dp, if (isError) ShugaiDanger else Color(0xFFD9D9D9), RoundedCornerShape(30.dp))
                 .background(Color.White)
                 .clickable(onClick = onClick)
                 .padding(horizontal = 16.dp),

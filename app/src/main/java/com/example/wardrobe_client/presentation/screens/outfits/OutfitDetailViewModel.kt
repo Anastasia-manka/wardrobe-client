@@ -1,5 +1,6 @@
 package com.example.wardrobe_client.presentation.screens.outfits
 
+import com.example.wardrobe_client.presentation.message.AppMessageBus
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -26,7 +27,8 @@ class OutfitDetailViewModel @Inject constructor(
     private val getOutfitUseCase: GetOutfitUseCase,
     private val deleteOutfitUseCase: DeleteOutfitUseCase,
     private val getClothingItemsUseCase: GetClothingItemsUseCase,
-    savedStateHandle: SavedStateHandle
+    savedStateHandle: SavedStateHandle,
+    private val messageBus: AppMessageBus
 ) : ViewModel() {
 
     private val outfitId: String = checkNotNull(savedStateHandle["outfitId"])
@@ -62,10 +64,8 @@ class OutfitDetailViewModel @Inject constructor(
                         }
                 }
                 .onFailure { error ->
-                    _uiState.value = _uiState.value.copy(
-                        isLoading = false,
-                        error = error.message ?: "Ошибка загрузки"
-                    )
+                    _uiState.value = _uiState.value.copy(isLoading = false)
+                    messageBus.showError(error)
                 }
         }
     }
@@ -77,9 +77,7 @@ class OutfitDetailViewModel @Inject constructor(
                     _uiState.value = _uiState.value.copy(isDeleted = true)
                 }
                 .onFailure { error ->
-                    _uiState.value = _uiState.value.copy(
-                        error = error.message ?: "Ошибка удаления"
-                    )
+                    messageBus.showError(error)
                 }
         }
     }

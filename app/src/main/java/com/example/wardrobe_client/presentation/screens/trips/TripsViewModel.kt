@@ -1,5 +1,6 @@
 package com.example.wardrobe_client.presentation.screens.trips
 
+import com.example.wardrobe_client.presentation.message.AppMessageBus
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.wardrobe_client.domain.model.Trip
@@ -19,7 +20,8 @@ data class TripsUiState(
 
 @HiltViewModel
 class TripsViewModel @Inject constructor(
-    private val getTripsUseCase: GetTripsUseCase
+    private val getTripsUseCase: GetTripsUseCase,
+    private val messageBus: AppMessageBus
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(TripsUiState())
@@ -37,10 +39,8 @@ class TripsViewModel @Inject constructor(
                     _uiState.value = _uiState.value.copy(isLoading = false, trips = trips)
                 }
                 .onFailure { error ->
-                    _uiState.value = _uiState.value.copy(
-                        isLoading = false,
-                        error = error.message ?: "Ошибка загрузки"
-                    )
+                    _uiState.value = _uiState.value.copy(isLoading = false)
+                    messageBus.showError(error)
                 }
         }
     }

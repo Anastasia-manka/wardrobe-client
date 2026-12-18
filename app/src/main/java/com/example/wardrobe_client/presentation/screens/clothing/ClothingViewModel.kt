@@ -1,5 +1,6 @@
 package com.example.wardrobe_client.presentation.screens.clothing
 
+import com.example.wardrobe_client.presentation.message.AppMessageBus
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.wardrobe_client.domain.model.ClothingItem
@@ -30,7 +31,8 @@ data class ClothingUiState(
 @HiltViewModel
 class ClothingViewModel @Inject constructor(
     private val getClothingItemsUseCase: GetClothingItemsUseCase,
-    private val getReferencesUseCase: GetReferencesUseCase
+    private val getReferencesUseCase: GetReferencesUseCase,
+    private val messageBus: AppMessageBus
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ClothingUiState())
@@ -72,10 +74,8 @@ class ClothingViewModel @Inject constructor(
                 }
                 .onFailure { error ->
                     android.util.Log.e("ClothingVM", "Error: ${error.message}")
-                    _uiState.value = _uiState.value.copy(
-                        isLoading = false,
-                        error = error.message ?: "Ошибка загрузки"
-                    )
+                    _uiState.value = _uiState.value.copy(isLoading = false)
+                    messageBus.showError(error)
                 }
         }
     }

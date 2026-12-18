@@ -1,5 +1,6 @@
 package com.example.wardrobe_client.presentation.components
 
+import com.example.wardrobe_client.presentation.theme.ShugaiDanger
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.fadeIn
@@ -56,7 +57,8 @@ fun AppDropdownField(
     placeholder: String,
     options: List<String>,
     onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isError: Boolean = false
 ) {
     var expanded by remember { mutableStateOf(false) }
     var fieldSize by remember { mutableStateOf(IntSize.Zero) }
@@ -73,7 +75,11 @@ fun AppDropdownField(
                 .clip(fieldShape)
                 .border(
                     1.5.dp,
-                    if (expanded) ShugaiBluePrimary else Color(0xFFD9D9D9),
+                    when {
+                        expanded -> ShugaiBluePrimary
+                        isError -> ShugaiDanger
+                        else -> Color(0xFFD9D9D9)
+                    },
                     fieldShape
                 )
                 .background(Color.White)

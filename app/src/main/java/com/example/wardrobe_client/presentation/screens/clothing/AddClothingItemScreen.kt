@@ -122,6 +122,7 @@ fun AddClothingItemScreen(
             ) {
                 PhotoPickerBlock(
                     uri = uiState.photoUri,
+                    isError = ClothingFormField.Photo in uiState.invalidFields,
                     onGallery = { galleryLauncher.launch("image/*") },
                     onCamera = {
                         val permission = android.Manifest.permission.CAMERA
@@ -147,7 +148,8 @@ fun AddClothingItemScreen(
                     label = stringResource(R.string.clothing_category_label),
                     value = selectedCategory?.name,
                     placeholder = stringResource(R.string.clothing_category_placeholder),
-                    onClick = { showCategoryPicker = true }
+                    onClick = { showCategoryPicker = true },
+                    isError = ClothingFormField.Category in uiState.invalidFields
                 )
 
                 val selectedSeason = refs?.seasons?.find { it.id == uiState.seasonId }
@@ -156,7 +158,8 @@ fun AddClothingItemScreen(
                     label = stringResource(R.string.clothing_season_label),
                     value = selectedSeason?.name,
                     placeholder = stringResource(R.string.clothing_season_placeholder),
-                    onClick = { showSeasonPicker = true }
+                    onClick = { showSeasonPicker = true },
+                    isError = ClothingFormField.Season in uiState.invalidFields
                 )
 
 
@@ -166,7 +169,8 @@ fun AddClothingItemScreen(
                     label = stringResource(R.string.clothing_color_label),
                     value = selectedColor?.name,
                     placeholder = stringResource(R.string.clothing_color_placeholder),
-                    onClick = { showColorPicker = true }
+                    onClick = { showColorPicker = true },
+                    isError = ClothingFormField.Color in uiState.invalidFields
                 )
 
                 val selectedMaterial = refs?.materials?.find { it.id == uiState.materialId }
@@ -175,7 +179,8 @@ fun AddClothingItemScreen(
                     label = stringResource(R.string.clothing_material_label),
                     value = selectedMaterial?.name,
                     placeholder = stringResource(R.string.clothing_material_placeholder),
-                    onClick = { showMaterialPicker = true }
+                    onClick = { showMaterialPicker = true },
+                    isError = ClothingFormField.Material in uiState.invalidFields
                 )
 
                 val selectedLabels = refs?.labels?.filter { it.id in uiState.labels.map { l -> l.id } }
@@ -201,15 +206,6 @@ fun AddClothingItemScreen(
                     onValueChange = viewModel::onCommentChange,
                     minLines = 3
                 )
-
-                if (uiState.error != null) {
-                    Text(
-                        text = uiState.error!!,
-                        color = ShugaiError,
-                        fontSize = 13.sp,
-                        fontFamily = InterFont
-                    )
-                }
 
                 Spacer(modifier = Modifier.height(8.dp))
             }

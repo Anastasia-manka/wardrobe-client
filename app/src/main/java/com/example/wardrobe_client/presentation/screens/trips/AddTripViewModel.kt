@@ -1,5 +1,7 @@
 package com.example.wardrobe_client.presentation.screens.trips
 
+import com.example.wardrobe_client.R
+import com.example.wardrobe_client.presentation.message.AppMessageBus
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.wardrobe_client.domain.model.ReferenceItem
@@ -22,6 +24,8 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.util.concurrent.TimeUnit
 
+enum class TripFormField { Name, Date, Type, Climate, Luggage }
+
 data class AddTripUiState(
     val name: String = "",
     val tripDate: String = "",
@@ -32,13 +36,14 @@ data class AddTripUiState(
     val references: References? = null,
     val isLoading: Boolean = false,
     val savedTripId: String? = null,
-    val error: String? = null
+    val invalidFields: Set<TripFormField> = emptySet()
 )
 
 @HiltViewModel
 class AddTripViewModel @Inject constructor(
     private val createTripUseCase: CreateTripUseCase,
-    private val getReferencesUseCase: GetReferencesUseCase
+    private val getReferencesUseCase: GetReferencesUseCase,
+    private val messageBus: AppMessageBus
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AddTripUiState())
@@ -58,23 +63,38 @@ class AddTripViewModel @Inject constructor(
     }
 
     fun onNameChange(name: String) {
-        _uiState.value = _uiState.value.copy(name = name)
+        _uiState.value = _uiState.value.copy(
+            name = name,
+            invalidFields = _uiState.value.invalidFields - TripFormField.Name
+        )
     }
 
     fun onDateChange(date: String) {
-        _uiState.value = _uiState.value.copy(tripDate = date)
+        _uiState.value = _uiState.value.copy(
+            tripDate = date,
+            invalidFields = _uiState.value.invalidFields - TripFormField.Date
+        )
     }
 
     fun onTripTypeChange(id: String) {
-        _uiState.value = _uiState.value.copy(tripTypeId = id)
+        _uiState.value = _uiState.value.copy(
+            tripTypeId = id,
+            invalidFields = _uiState.value.invalidFields - TripFormField.Type
+        )
     }
 
     fun onClimateChange(id: String) {
-        _uiState.value = _uiState.value.copy(climateId = id)
+        _uiState.value = _uiState.value.copy(
+            climateId = id,
+            invalidFields = _uiState.value.invalidFields - TripFormField.Climate
+        )
     }
 
     fun onLuggageTypeChange(id: String) {
-        _uiState.value = _uiState.value.copy(luggageTypeId = id)
+        _uiState.value = _uiState.value.copy(
+            luggageTypeId = id,
+            invalidFields = _uiState.value.invalidFields - TripFormField.Luggage
+        )
     }
 
     fun onActivityToggle(activity: ReferenceItem) {
@@ -85,8 +105,21 @@ class AddTripViewModel @Inject constructor(
     }
 
     fun save(context: Context) {
+        val current = _uiState.value
+        val missing = buildList {
+            if (current.name.isBlank()) add(TripFormField.Name)
+            if (current.tripDate.isBlank()) add(TripFormField.Date)
+            if (current.tripTypeId.isBlank()) add(TripFormField.Type)
+            if (current.climateId.isBlank()) add(TripFormField.Climate)
+            if (current.luggageTypeId.isBlank()) add(TripFormField.Luggage)
+        }
+        if (missing.isNotEmpty()) {
+            _uiState.value = current.copy(invalidFields = missing.toSet())
+            messageBus.showError(missing.first().messageRes())
+            return
+        }
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true, error = null)
+            _uiState.value = _uiState.value.copy(isLoading = true)
             val state = _uiState.value
             val trip = Trip(
                 id = "",
@@ -133,11 +166,17 @@ class AddTripViewModel @Inject constructor(
                     )
                 }
                 .onFailure { error ->
-                    _uiState.value = _uiState.value.copy(
-                        isLoading = false,
-                        error = error.message ?: "Ошибка сохранения"
-                    )
+                    _uiState.value = _uiState.value.copy(isLoading = false)
+                    messageBus.showError(error)
                 }
         }
     }
+}
+
+private fun TripFormField.messageRes(): Int = when (this) {
+    TripFormField.Name -> R.string.error_enter_trip_name
+    TripFormField.Date -> R.string.error_select_trip_date
+    TripFormField.Type -> R.string.error_select_trip_type
+    TripFormField.Climate -> R.string.error_select_climate
+    TripFormField.Luggage -> R.string.error_select_luggage
 }

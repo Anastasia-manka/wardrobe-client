@@ -144,4 +144,19 @@
     <string name="error_fill_all_fields">Заполните все поля</string>
     <string name="error_invalid_email">Введите корректную почту</string>
     <string name="error_passwords_mismatch">Пароли не совпадают</string>
+    <string name="error_photo_upload">Не удалось загрузить фото. Попробуйте ещё раз</string>
+    <string name="error_add_photo">Добавьте фото вещи</string>
+    <string name="error_select_category">Выберите категорию</string>
+    <string name="error_select_season">Выберите сезон</string>
+    <string name="error_select_color">Выберите цвет</string>
+    <string name="error_select_material">Выберите материал</string>
+    <string name="error_add_outfit_items">Добавьте хотя бы одну вещь на холст</string>
+    <string name="error_select_style">Выберите стиль наряда</string>
+    <string name="error_enter_trip_name">Введите название поездки</string>
+    <string name="error_select_trip_date">Выберите дату поездки</string>
+    <string name="error_select_trip_type">Выберите тип поездки</string>
+    <string name="error_select_climate">Выберите климат</string>
+    <string name="error_select_luggage">Выберите тип багажа</string>
+    <string name="error_item_in_use">Вещь используется в нарядах или поездках</string>
+    <string name="network_restored">Подключение восстановлено</string>
 </resources>

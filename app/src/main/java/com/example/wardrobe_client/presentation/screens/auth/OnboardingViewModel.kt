@@ -1,5 +1,6 @@
 package com.example.wardrobe_client.presentation.screens.auth
 
+import com.example.wardrobe_client.presentation.message.AppMessageBus
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.wardrobe_client.domain.model.TemplateItem
@@ -23,7 +24,8 @@ data class OnboardingUiState(
 @HiltViewModel
 class OnboardingViewModel @Inject constructor(
     private val getTemplateItemsUseCase: GetTemplateItemsUseCase,
-    private val createItemsFromTemplatesUseCase: CreateItemsFromTemplatesUseCase
+    private val createItemsFromTemplatesUseCase: CreateItemsFromTemplatesUseCase,
+    private val messageBus: AppMessageBus
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(OnboardingUiState())
@@ -41,10 +43,8 @@ class OnboardingViewModel @Inject constructor(
                     _uiState.value = _uiState.value.copy(isLoading = false, templateItems = items)
                 }
                 .onFailure { error ->
-                    _uiState.value = _uiState.value.copy(
-                        isLoading = false,
-                        error = error.message ?: "Ошибка загрузки"
-                    )
+                    _uiState.value = _uiState.value.copy(isLoading = false)
+                    messageBus.showError(error)
                 }
         }
     }
@@ -63,10 +63,8 @@ class OnboardingViewModel @Inject constructor(
                     _uiState.value = _uiState.value.copy(isLoading = false, isSuccess = true)
                 }
                 .onFailure { error ->
-                    _uiState.value = _uiState.value.copy(
-                        isLoading = false,
-                        error = error.message ?: "Ошибка"
-                    )
+                    _uiState.value = _uiState.value.copy(isLoading = false)
+                    messageBus.showError(error)
                 }
         }
     }
