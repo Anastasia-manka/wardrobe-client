@@ -1,6 +1,7 @@
 package com.example.wardrobe_client.presentation.screens.clothing
 
 import com.example.wardrobe_client.presentation.components.RoundIconButton
+import com.example.wardrobe_client.presentation.components.toYauzaCase
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -110,7 +111,7 @@ fun ItemFieldPickerScreen(
                         if (group != null) {
                             item {
                                 Text(
-                                    text = group.uppercase(),
+                                    text = group.toYauzaCase(),
                                     fontFamily = YauzaFont,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.W400,
