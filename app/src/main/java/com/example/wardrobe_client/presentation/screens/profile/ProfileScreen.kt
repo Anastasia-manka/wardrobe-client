@@ -165,8 +165,8 @@ fun ProfileScreen(
             painter = painterResource(R.drawable.ic_flower_1_1),
             contentDescription = null,
             modifier = Modifier
-                .size(293.dp)
-                .offset(x = (-160).dp, y = 500.dp)
+                .size(290.dp)
+                .offset(x = (-145).dp, y = 465.dp)
                 .clip(RoundedCornerShape(0.dp)),
             alpha = 0.1f
         )
@@ -216,7 +216,7 @@ fun ProfileScreen(
             Box(
                 modifier = Modifier
                     .size(120.dp)
-                    .offset(y = (-50).dp)
+                    .offset(y = (-60).dp)
                     .border(4.dp, Color(0xFF003A86).copy(alpha = 0.2f), CircleShape)
                     .clip(CircleShape)
                     .background(Color(0xFFE7E5E5))
@@ -308,7 +308,8 @@ fun ProfileScreen(
                     },
                     text = stringResource(R.string.profile_logout),
                     textColor = Color(0xFFC33636),
-                    backgroundColor = Color(0xFFE7E5E5),
+                    backgroundColor = Color.White,
+                    borderColor = Color(0xFFD9D9D9),
                     onClick = viewModel::logout
                 )
 
@@ -323,7 +324,8 @@ fun ProfileScreen(
                     },
                     text = stringResource(R.string.profile_delete_account),
                     textColor = Color(0xFFC33636),
-                    backgroundColor = Color(0xFFE7E5E5),
+                    backgroundColor = Color.White,
+                    borderColor = Color(0xFFD9D9D9),
                     onClick = viewModel::showDeleteDialog
                 )
             }
@@ -337,7 +339,8 @@ private fun ProfileButton(
     text: String,
     textColor: Color,
     backgroundColor: Color,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    borderColor: Color? = null
 ) {
     Box(
         modifier = Modifier
@@ -345,6 +348,13 @@ private fun ProfileButton(
             .height(56.dp)
             .clip(RoundedCornerShape(30.dp))
             .background(backgroundColor)
+            .then(
+                if (borderColor != null) {
+                    Modifier.border(1.5.dp, borderColor, RoundedCornerShape(30.dp))
+                } else {
+                    Modifier
+                }
+            )
             .clickable { onClick() }
     ) {
         Row(
