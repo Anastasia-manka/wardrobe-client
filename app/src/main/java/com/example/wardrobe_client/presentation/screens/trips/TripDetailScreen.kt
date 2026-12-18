@@ -177,10 +177,10 @@ fun TripDetailScreen(
                     ) {
                         Text(
                             text = stringResource(R.string.trip_items_section),
-                            fontFamily = InterFont,
+                            fontFamily = YauzaFont,
                             fontSize = 16.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = ShugaiTextPrimary
+                            fontWeight = FontWeight.W400,
+                            color = ShugaiBluePrimary
                         )
                         Icon(
                             imageVector = if (itemsExpanded)
