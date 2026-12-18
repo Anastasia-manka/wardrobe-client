@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.example.wardrobe_client.presentation.theme.ShugaiScreenBackground
 
 val bottomNavItems = listOf(
     BottomNavItem.Clothing,
@@ -38,6 +39,7 @@ fun BottomNavBar(navController: NavController) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
+            .background(ShugaiScreenBackground)
             .padding(horizontal = 24.dp, vertical = 16.dp)
     ) {
         Row(
