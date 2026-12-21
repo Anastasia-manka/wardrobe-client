@@ -60,7 +60,7 @@ fun BottomNavBar(navController: NavController) {
                         .clip(CircleShape)
                         .clickable {
                             navController.navigate(item.route) {
-                                popUpTo(navController.graph.startDestinationId) {
+                                popUpTo(Screen.Clothing.route) {
                                     saveState = true
                                 }
                                 launchSingleTop = true

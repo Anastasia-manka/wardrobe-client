@@ -1,5 +1,6 @@
 package com.example.wardrobe_client.presentation.screens.outfits
 
+import com.example.wardrobe_client.domain.usecase.outfit.GetCachedOutfitsUseCase
 import com.example.wardrobe_client.presentation.message.AppMessageBus
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -21,12 +22,14 @@ data class OutfitsUiState(
     val searchQuery: String = "",
     val selectedStyleId: String? = null,
     val isLoading: Boolean = false,
+    val isFirstLoad: Boolean = true,
     val error: String? = null
 )
 
 @HiltViewModel
 class OutfitsViewModel @Inject constructor(
     private val getOutfitsUseCase: GetOutfitsUseCase,
+    private val getCachedOutfitsUseCase: GetCachedOutfitsUseCase,
     private val getReferencesUseCase: GetReferencesUseCase,
     private val messageBus: AppMessageBus
 ) : ViewModel() {
@@ -36,7 +39,23 @@ class OutfitsViewModel @Inject constructor(
 
     init {
         loadReferences()
-        loadOutfits()
+    }
+
+    fun refresh() {
+        viewModelScope.launch {
+            if (_uiState.value.outfits.isEmpty()) {
+                val cached = getCachedOutfitsUseCase()
+                if (cached.isNotEmpty()) {
+                    _uiState.value = _uiState.value.copy(outfits = cached)
+                    applyFilters()
+                }
+            }
+            _uiState.value = _uiState.value.copy(
+                isFirstLoad = false,
+                isLoading = _uiState.value.outfits.isEmpty()
+            )
+            loadOutfits()
+        }
     }
 
     private fun loadReferences() {
@@ -50,7 +69,7 @@ class OutfitsViewModel @Inject constructor(
 
     fun loadOutfits() {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true, error = null)
+            _uiState.value = _uiState.value.copy(isLoading = _uiState.value.outfits.isEmpty())
             getOutfitsUseCase()
                 .onSuccess { outfits ->
                     _uiState.value = _uiState.value.copy(isLoading = false, outfits = outfits)
@@ -70,6 +89,11 @@ class OutfitsViewModel @Inject constructor(
 
     fun onStyleFilter(styleId: String?) {
         _uiState.value = _uiState.value.copy(selectedStyleId = styleId)
+        applyFilters()
+    }
+
+    fun resetSearchAndFilters() {
+        _uiState.value = _uiState.value.copy(searchQuery = "", selectedStyleId = null)
         applyFilters()
     }
 

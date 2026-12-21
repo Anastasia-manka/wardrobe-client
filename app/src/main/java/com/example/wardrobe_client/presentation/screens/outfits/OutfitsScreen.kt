@@ -1,6 +1,12 @@
 package com.example.wardrobe_client.presentation.screens.outfits
 
 
+import com.example.wardrobe_client.presentation.components.keyedBy
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.Crossfade
+import com.example.wardrobe_client.presentation.navigation.bottomNavItems
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,7 +51,20 @@ fun OutfitsScreen(
     viewModel: OutfitsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    var searchQuery by remember { mutableStateOf("") }
+
+    LaunchedEffect(Unit) {
+        viewModel.refresh()
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            val tabRoutes = bottomNavItems.map { it.route }
+            if (navController.currentDestination?.route in tabRoutes) {
+                viewModel.resetSearchAndFilters()
+            }
+        }
+    }
+
     var showFilterSheet by remember { mutableStateOf(false) }
     var tempStyleId by remember { mutableStateOf<String?>(null) }
 
@@ -77,9 +96,8 @@ fun OutfitsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 SearchField(
-                    value = searchQuery,
+                    value = uiState.searchQuery,
                     onValueChange = {
-                        searchQuery = it
                         viewModel.onSearchQuery(it)
                     },
                     modifier = Modifier.weight(1f)
@@ -92,59 +110,71 @@ fun OutfitsScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            when {
-                uiState.isLoading -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator(color = ShugaiBluePrimary)
+            Crossfade(
+                targetState = Triple(
+                    uiState.isFirstLoad,
+                    uiState.isLoading,
+                    uiState.filteredOutfits.keyedBy { "${it.id}|${it.coverUrl}" }
+                ),
+                animationSpec = tween(durationMillis = 250),
+                modifier = Modifier.fillMaxSize(),
+                label = "outfits_list"
+            ) { state ->
+                when {
+                    state.first -> Unit
+                    state.second -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(color = ShugaiBluePrimary)
+                        }
                     }
-                }
-                uiState.filteredOutfits.isEmpty() -> {
-                    if (uiState.outfits.isEmpty()) {
-                        EmptyState(
-                            title = stringResource(R.string.outfits_empty),
-                            hint = stringResource(R.string.outfits_empty_hint)
-                        )
-                    } else {
-                        EmptyState(
-                            title = stringResource(R.string.empty_search_title),
-                            hint = stringResource(R.string.empty_search_hint)
-                        )
+                    state.third.items.isEmpty() -> {
+                        if (uiState.outfits.isEmpty()) {
+                            EmptyState(
+                                title = stringResource(R.string.outfits_empty),
+                                hint = stringResource(R.string.outfits_empty_hint)
+                            )
+                        } else {
+                            EmptyState(
+                                title = stringResource(R.string.empty_search_title),
+                                hint = stringResource(R.string.empty_search_hint)
+                            )
+                        }
                     }
-                }
-                else -> {
-                    LazyVerticalGrid(
-                        columns = GridCells.Fixed(2),
-                        contentPadding = PaddingValues(
-                            start = 24.dp,
-                            end = 24.dp,
-                            bottom = 100.dp
-                        ),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                        modifier = Modifier.fillMaxSize()
-                    ) {
-                        items(uiState.filteredOutfits) { outfit ->
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .aspectRatio(174f / 201f)
-                                    .clip(RoundedCornerShape(30.dp))
-                                    .background(ShugaiItemBackground)
-                                    .clickable {
-                                        navController.navigate(Screen.OutfitDetail.createRoute(outfit.id))
-                                    }
-                            ) {
-                                AsyncImage(
-                                    model = outfit.coverUrl,
-                                    contentDescription = outfit.styleName,
-                                    contentScale = ContentScale.Fit,
+                    else -> {
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(2),
+                            contentPadding = PaddingValues(
+                                start = 24.dp,
+                                end = 24.dp,
+                                bottom = 100.dp
+                            ),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            items(state.third.items) { outfit ->
+                                Box(
                                     modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(12.dp)
-                                )
+                                        .fillMaxWidth()
+                                        .aspectRatio(174f / 201f)
+                                        .clip(RoundedCornerShape(30.dp))
+                                        .background(ShugaiItemBackground)
+                                        .clickable {
+                                            navController.navigate(Screen.OutfitDetail.createRoute(outfit.id))
+                                        }
+                                ) {
+                                    AsyncImage(
+                                        model = outfit.coverUrl,
+                                        contentDescription = outfit.styleName,
+                                        contentScale = ContentScale.Fit,
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .padding(12.dp)
+                                    )
+                                }
                             }
                         }
                     }

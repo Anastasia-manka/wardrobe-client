@@ -1,5 +1,12 @@
 package com.example.wardrobe_client.presentation.components
 
+import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.border
@@ -217,6 +224,13 @@ fun FilterBottomSheet(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+    val closeThen: (() -> Unit) -> Unit = { action ->
+        scope.launch { sheetState.hide() }.invokeOnCompletion {
+            action()
+            onDismiss()
+        }
+    }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -226,6 +240,7 @@ fun FilterBottomSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .nestedScroll(BlockUpwardOverscroll)
                 .verticalScroll(rememberScrollState())
         ) {
             Row(
@@ -245,7 +260,7 @@ fun FilterBottomSheet(
                 )
                 RoundIconButton(
                     imageVector = Icons.Default.Close,
-                    onClick = onDismiss
+                    onClick = { closeThen {} }
                 )
             }
 
@@ -268,7 +283,7 @@ fun FilterBottomSheet(
                             .height(51.dp)
                             .clip(RoundedCornerShape(30.dp))
                             .border(1.dp, ShugaiBluePrimary, RoundedCornerShape(30.dp))
-                            .clickable { onReset() },
+                            .clickable { closeThen(onReset) },
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
@@ -286,7 +301,7 @@ fun FilterBottomSheet(
                             .height(51.dp)
                             .clip(RoundedCornerShape(30.dp))
                             .background(ShugaiBluePrimary)
-                            .clickable { onApply() },
+                            .clickable { closeThen(onApply) },
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
@@ -303,4 +318,16 @@ fun FilterBottomSheet(
             Spacer(modifier = Modifier.height(32.dp))
         }
     }
+}
+
+private object BlockUpwardOverscroll : NestedScrollConnection {
+
+    override fun onPostScroll(
+        consumed: Offset,
+        available: Offset,
+        source: NestedScrollSource
+    ): Offset = if (available.y < 0f) Offset(0f, available.y) else Offset.Zero
+
+    override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity =
+        if (available.y < 0f) Velocity(0f, available.y) else Velocity.Zero
 }

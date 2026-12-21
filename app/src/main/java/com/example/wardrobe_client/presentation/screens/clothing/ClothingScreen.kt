@@ -1,5 +1,11 @@
 package com.example.wardrobe_client.presentation.screens.clothing
 
+import com.example.wardrobe_client.presentation.components.keyedBy
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.Crossfade
+import com.example.wardrobe_client.presentation.navigation.bottomNavItems
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import com.example.wardrobe_client.presentation.components.toTrimmedImageUrl
 import com.example.wardrobe_client.presentation.theme.ShugaiItemBackground
 import androidx.compose.foundation.background
@@ -66,7 +72,20 @@ fun ClothingScreen(
     var tempSeasonId by remember { mutableStateOf<String?>(null) }
     var tempMaterialId by remember { mutableStateOf<String?>(null) }
     var tempLabelId by remember { mutableStateOf<String?>(null) }
-    var searchQuery by remember { mutableStateOf("") }
+
+
+    LaunchedEffect(Unit) {
+        viewModel.refresh()
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            val tabRoutes = bottomNavItems.map { it.route }
+            if (navController.currentDestination?.route in tabRoutes) {
+                viewModel.resetSearchAndFilters()
+            }
+        }
+    }
 
     Box(
         modifier = Modifier
@@ -96,9 +115,8 @@ fun ClothingScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 SearchField(
-                    value = searchQuery,
+                    value = uiState.searchQuery,
                     onValueChange = {
-                        searchQuery = it
                         viewModel.onSearchQuery(it)
                     },
                     modifier = Modifier.weight(1f)
@@ -108,71 +126,83 @@ fun ClothingScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            when {
-                uiState.isLoading -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        androidx.compose.material3.CircularProgressIndicator(
-                            color = ShugaiBluePrimary
-                        )
+            Crossfade(
+                targetState = Triple(
+                    uiState.isFirstLoad,
+                    uiState.isLoading,
+                    uiState.filteredItems.keyedBy { "${it.id}|${it.imageUrl}" }
+                ),
+                animationSpec = tween(durationMillis = 250),
+                modifier = Modifier.fillMaxSize(),
+                label = "clothing_list"
+            ) { state ->
+                when {
+                    state.first -> Unit
+                    state.second -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            androidx.compose.material3.CircularProgressIndicator(
+                                color = ShugaiBluePrimary
+                            )
+                        }
                     }
-                }
 
-                uiState.filteredItems.isEmpty() -> {
-                    val isFiltering = searchQuery.isNotBlank() ||
-                        uiState.selectedCategoryId != null ||
-                        uiState.selectedSeasonId != null ||
-                        uiState.selectedColorId != null ||
-                        uiState.selectedMaterialId != null ||
-                        uiState.selectedLabelId != null
-                    if (!isFiltering) {
-                        EmptyState(
-                            title = stringResource(R.string.clothing_empty),
-                            hint = stringResource(R.string.clothing_empty_hint)
-                        )
-                    } else {
-                        EmptyState(
-                            title = stringResource(R.string.empty_search_title),
-                            hint = stringResource(R.string.empty_search_hint)
-                        )
+                    state.third.items.isEmpty() -> {
+                        val isFiltering = uiState.searchQuery.isNotBlank() ||
+                            uiState.selectedCategoryId != null ||
+                            uiState.selectedSeasonId != null ||
+                            uiState.selectedColorId != null ||
+                            uiState.selectedMaterialId != null ||
+                            uiState.selectedLabelId != null
+                        if (!isFiltering) {
+                            EmptyState(
+                                title = stringResource(R.string.clothing_empty),
+                                hint = stringResource(R.string.clothing_empty_hint)
+                            )
+                        } else {
+                            EmptyState(
+                                title = stringResource(R.string.empty_search_title),
+                                hint = stringResource(R.string.empty_search_hint)
+                            )
+                        }
                     }
-                }
 
-                else -> {
-                    LazyVerticalGrid(
-                        columns = GridCells.Fixed(2),
-                        contentPadding = PaddingValues(
-                            start = 24.dp,
-                            end = 24.dp,
-                            bottom = 100.dp
-                        ),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                        modifier = Modifier.fillMaxSize()
-                    ) {
-                        items(uiState.filteredItems) { item ->
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .aspectRatio(174f / 201f)
-                                    .clip(RoundedCornerShape(30.dp))
-                                    .background(ShugaiItemBackground)
-                                    .clickable {
-                                        navController.navigate(
-                                            Screen.ClothingItemDetail.createRoute(item.id)
-                                        )
-                                    }
-                            ) {
-                                AsyncImage(
-                                    model = item.imageUrl.toTrimmedImageUrl(),
-                                    contentDescription = item.categoryName,
-                                    contentScale = ContentScale.Fit,
+                    else -> {
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(2),
+                            contentPadding = PaddingValues(
+                                start = 24.dp,
+                                end = 24.dp,
+                                bottom = 100.dp
+                            ),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            items(state.third.items) { item ->
+                                Box(
                                     modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(16.dp)
-                                )
+                                        .fillMaxWidth()
+                                        .aspectRatio(174f / 201f)
+                                        .clip(RoundedCornerShape(30.dp))
+                                        .background(ShugaiItemBackground)
+                                        .clickable {
+                                            navController.navigate(
+                                                Screen.ClothingItemDetail.createRoute(item.id)
+                                            )
+                                        }
+                                ) {
+                                    AsyncImage(
+                                        model = item.imageUrl.toTrimmedImageUrl(),
+                                        contentDescription = item.categoryName,
+                                        contentScale = ContentScale.Fit,
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .padding(16.dp)
+                                    )
+                                }
                             }
                         }
                     }
