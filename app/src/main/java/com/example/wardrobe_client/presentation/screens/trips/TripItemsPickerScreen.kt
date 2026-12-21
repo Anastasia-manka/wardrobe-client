@@ -111,8 +111,14 @@ fun TripItemsPickerScreen(
                 .clip(RoundedCornerShape(30.dp))
                 .background(ShugaiBluePrimary)
                 .clickable {
-                    navController.navigate(Screen.TripDetail.createRoute(viewModel.getTripId())) {
-                        popUpTo(Screen.AddTrip.route) { inclusive = true }
+                    val openedFromDetail =
+                        navController.previousBackStackEntry?.destination?.route == Screen.TripDetail.route
+                    if (openedFromDetail) {
+                        navController.popBackStack()
+                    } else {
+                        navController.navigate(Screen.TripDetail.createRoute(viewModel.getTripId())) {
+                            popUpTo(Screen.TripItemsPicker.route) { inclusive = true }
+                        }
                     }
                 },
             contentAlignment = Alignment.Center
