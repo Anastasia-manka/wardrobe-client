@@ -42,13 +42,9 @@ class TripDetailViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(TripDetailUiState())
     val uiState: StateFlow<TripDetailUiState> = _uiState.asStateFlow()
 
-    init {
-        loadTrip()
-    }
-
     fun loadTrip() {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true)
+            _uiState.value = _uiState.value.copy(isLoading = _uiState.value.trip == null)
             getTripUseCase(tripId)
                 .onSuccess { trip ->
                     _uiState.value = _uiState.value.copy(isLoading = false, trip = trip)

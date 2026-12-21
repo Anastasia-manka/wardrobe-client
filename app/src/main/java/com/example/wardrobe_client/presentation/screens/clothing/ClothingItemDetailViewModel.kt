@@ -65,15 +65,18 @@ class ClothingItemDetailViewModel @Inject constructor(
     val uiState: StateFlow<ClothingItemDetailUiState> = _uiState.asStateFlow()
 
     init {
+        loadReferences()
+    }
+
+    fun refresh() {
         loadItem()
         loadOutfits()
         loadCompatibleItems()
-        loadReferences()
     }
 
     fun loadItem() {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true)
+            _uiState.value = _uiState.value.copy(isLoading = _uiState.value.item == null)
             getClothingItemUseCase(itemId)
                 .onSuccess { item ->
                     _uiState.value = _uiState.value.copy(isLoading = false, item = item)

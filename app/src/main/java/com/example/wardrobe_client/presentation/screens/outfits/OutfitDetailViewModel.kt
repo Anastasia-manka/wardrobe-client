@@ -36,13 +36,9 @@ class OutfitDetailViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(OutfitDetailUiState())
     val uiState: StateFlow<OutfitDetailUiState> = _uiState.asStateFlow()
 
-    init {
-        loadOutfit()
-    }
-
     fun loadOutfit() {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true)
+            _uiState.value = _uiState.value.copy(isLoading = _uiState.value.outfit == null)
             getOutfitUseCase(outfitId)
                 .onSuccess { outfit ->
                     getClothingItemsUseCase()

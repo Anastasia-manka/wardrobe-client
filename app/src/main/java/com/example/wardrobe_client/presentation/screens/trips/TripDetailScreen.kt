@@ -78,6 +78,10 @@ fun TripDetailScreen(
     viewModel: TripDetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+
+    LaunchedEffect(Unit) {
+        viewModel.loadTrip()
+    }
     val context = LocalContext.current
     var itemsExpanded by remember { mutableStateOf(true) }
     var selectedItem by remember { mutableStateOf<TripItem?>(null) }

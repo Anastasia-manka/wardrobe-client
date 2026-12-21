@@ -1,6 +1,7 @@
 package com.example.wardrobe_client.presentation.screens.clothing
 
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.example.wardrobe_client.presentation.components.toTrimmedImageUrl
 import com.example.wardrobe_client.presentation.theme.ShugaiItemBackground
 import com.example.wardrobe_client.presentation.components.clearFocusOnTap
@@ -87,7 +88,11 @@ fun ClothingItemDetailScreen(
     viewModel: ClothingItemDetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    var selectedTab by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(Unit) {
+        viewModel.refresh()
+    }
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var showMenu by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
 
