@@ -17,7 +17,7 @@
     <string name="trip_type_label">Тип поездки:</string>
     <string name="trip_climate_label">Климат:</string>
     <string name="trip_date_label">Дата:</string>
-    <string name="add_trip_title">Новая поездка</string>
+    <string name="add_trip_title">НОВАЯ ПОЕЗДКА</string>
     <string name="trip_name_placeholder">Название поездки</string>
     <string name="trip_date_placeholder">Дата поездки</string>
     <string name="trip_type_placeholder">Тип поездки</string>
