@@ -43,7 +43,7 @@ class OutfitsViewModel @Inject constructor(
 
     fun refresh() {
         viewModelScope.launch {
-            if (_uiState.value.outfits.isEmpty()) {
+            run {
                 val cached = getCachedOutfitsUseCase()
                 if (cached.isNotEmpty()) {
                     _uiState.value = _uiState.value.copy(outfits = cached)

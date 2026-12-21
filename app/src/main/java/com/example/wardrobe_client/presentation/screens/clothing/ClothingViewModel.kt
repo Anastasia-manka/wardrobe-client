@@ -51,7 +51,7 @@ class ClothingViewModel @Inject constructor(
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
             val state = _uiState.value
-            if (state.items.isEmpty() && !state.hasActiveFilters()) {
+            if (!state.hasActiveFilters()) {
                 val cached = getCachedClothingItemsUseCase()
                 if (cached.isNotEmpty()) {
                     _uiState.value = _uiState.value.copy(items = cached)

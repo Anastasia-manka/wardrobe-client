@@ -32,7 +32,7 @@ class TripsViewModel @Inject constructor(
 
     fun refresh() {
         viewModelScope.launch {
-            if (_uiState.value.trips.isEmpty()) {
+            run {
                 val cached = getCachedTripsUseCase()
                 if (cached.isNotEmpty()) {
                     _uiState.value = _uiState.value.copy(trips = cached)
