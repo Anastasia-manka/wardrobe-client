@@ -1,5 +1,9 @@
 package com.example.wardrobe_client.presentation.screens.clothing
 
+import coil.request.ImageRequest
+import coil.imageLoader
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
 import com.example.wardrobe_client.presentation.components.toTrimmedImageUrl
 import com.example.wardrobe_client.presentation.theme.ShugaiItemBackground
 import com.example.wardrobe_client.presentation.theme.YauzaFont
@@ -82,6 +86,18 @@ fun SwipeCompatibilityScreen(
     viewModel: SwipeCompatibilityViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
+
+    LaunchedEffect(uiState.queue) {
+        val imageLoader = context.imageLoader
+        uiState.queue.take(PREFETCH_COUNT).forEach { item ->
+            imageLoader.enqueue(
+                ImageRequest.Builder(context)
+                    .data(item.imageUrl.toTrimmedImageUrl())
+                    .build()
+            )
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -336,3 +352,5 @@ private fun SquareSlot(
         }
     }
 }
+
+private const val PREFETCH_COUNT = 4

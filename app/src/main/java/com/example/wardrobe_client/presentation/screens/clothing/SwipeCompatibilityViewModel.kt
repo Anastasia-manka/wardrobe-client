@@ -1,5 +1,6 @@
 package com.example.wardrobe_client.presentation.screens.clothing
 
+import com.example.wardrobe_client.domain.usecase.clothing.GetCachedClothingItemsUseCase
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -29,6 +30,7 @@ data class SwipeCompatibilityUiState(
 class SwipeCompatibilityViewModel @Inject constructor(
     private val getClothingItemUseCase: GetClothingItemUseCase,
     private val getClothingItemsUseCase: GetClothingItemsUseCase,
+    private val getCachedClothingItemsUseCase: GetCachedClothingItemsUseCase,
     private val addCompatibilityUseCase: AddCompatibilityUseCase,
     private val getReferencesUseCase: GetReferencesUseCase,
     savedStateHandle: SavedStateHandle
@@ -48,6 +50,12 @@ class SwipeCompatibilityViewModel @Inject constructor(
 
     private fun loadReferencesAndItems() {
         viewModelScope.launch {
+            val cached = getCachedClothingItemsUseCase()
+            cached.find { it.id == itemId }?.let { source ->
+                if (_uiState.value.sourceItem == null) {
+                    _uiState.value = _uiState.value.copy(sourceItem = source)
+                }
+            }
             getReferencesUseCase().onSuccess { references ->
                 categoryGroupMap = buildMap {
                     references.categoryGroups.forEach { group ->
@@ -56,6 +64,9 @@ class SwipeCompatibilityViewModel @Inject constructor(
                         }
                     }
                 }
+            }
+            if (cached.isNotEmpty()) {
+                showItems(cached)
             }
             loadItems()
         }
@@ -71,26 +82,39 @@ class SwipeCompatibilityViewModel @Inject constructor(
 
     fun loadItems() {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true)
+            val alreadyShown = _uiState.value.allItems.isNotEmpty()
+            if (!alreadyShown) _uiState.value = _uiState.value.copy(isLoading = true)
             getClothingItemsUseCase().onSuccess { items ->
-                val filtered = items
-                    .filter { it.id != itemId }
-                    .map { item ->
-                        val groupName = categoryGroupMap[item.categoryId] ?: item.categoryGroupName
-                        item.copy(categoryGroupName = groupName)
-                    }
-                _uiState.value = _uiState.value.copy(
-                    isLoading = false,
-                    allItems = filtered,
-                    queue = filtered,
-                    currentItem = filtered.firstOrNull(),
-                    isEmpty = filtered.isEmpty()
-                )
+                if (alreadyShown) {
+                    _uiState.value = _uiState.value.copy(allItems = prepare(items))
+                } else {
+                    showItems(items)
+                }
             }.onFailure {
-                _uiState.value = _uiState.value.copy(isLoading = false, isEmpty = true)
+                if (!alreadyShown) {
+                    _uiState.value = _uiState.value.copy(isLoading = false, isEmpty = true)
+                }
             }
         }
     }
+
+    private fun showItems(items: List<ClothingItem>) {
+        val prepared = prepare(items)
+        _uiState.value = _uiState.value.copy(
+            isLoading = false,
+            allItems = prepared,
+            queue = prepared,
+            currentItem = prepared.firstOrNull(),
+            isEmpty = prepared.isEmpty()
+        )
+    }
+
+    private fun prepare(items: List<ClothingItem>): List<ClothingItem> = items
+        .filter { it.id != itemId }
+        .map { item ->
+            val groupName = categoryGroupMap[item.categoryId] ?: item.categoryGroupName
+            item.copy(categoryGroupName = groupName)
+        }
 
     fun filterByGroup(groupName: String?) {
         val filtered = if (groupName == null) {
