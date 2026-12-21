@@ -24,7 +24,7 @@ class CloudinaryUploader @Inject constructor(
     private val uploadPreset = "wardrobe_unsigned"
     private val uploadUrl = "https://api.cloudinary.com/v1_1/$cloudName/image/upload"
 
-    suspend fun uploadImage(uri: Uri): Result<String> = withContext(Dispatchers.IO) {
+    suspend fun uploadImage(uri: Uri, fileName: String = "photo.jpg"): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
             val bytes = context.contentResolver.openInputStream(uri)?.readBytes()
                 ?: throw Exception("Не удалось прочитать файл")
@@ -33,7 +33,7 @@ class CloudinaryUploader @Inject constructor(
                 .setType(MultipartBody.FORM)
                 .addFormDataPart(
                     "file",
-                    "photo.jpg",
+                    fileName,
                     bytes.toRequestBody("image/*".toMediaTypeOrNull())
                 )
                 .addFormDataPart("upload_preset", uploadPreset)

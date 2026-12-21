@@ -1,6 +1,11 @@
 package com.example.wardrobe_client.presentation.screens.outfits
 
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Box
+import com.example.wardrobe_client.presentation.theme.ShugaiItemBackground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -112,23 +117,35 @@ fun OutfitsScreen(
                 else -> {
                     LazyVerticalGrid(
                         columns = GridCells.Fixed(2),
-                        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        contentPadding = PaddingValues(
+                            start = 24.dp,
+                            end = 24.dp,
+                            bottom = 100.dp
+                        ),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
                         modifier = Modifier.fillMaxSize()
                     ) {
                         items(uiState.filteredOutfits) { outfit ->
-                            AsyncImage(
-                                model = outfit.coverUrl,
-                                contentDescription = outfit.styleName,
-                                contentScale = ContentScale.Crop,
+                            Box(
                                 modifier = Modifier
-                                    .aspectRatio(1f)
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .fillMaxWidth()
+                                    .aspectRatio(174f / 201f)
+                                    .clip(RoundedCornerShape(30.dp))
+                                    .background(ShugaiItemBackground)
                                     .clickable {
                                         navController.navigate(Screen.OutfitDetail.createRoute(outfit.id))
                                     }
-                            )
+                            ) {
+                                AsyncImage(
+                                    model = outfit.coverUrl,
+                                    contentDescription = outfit.styleName,
+                                    contentScale = ContentScale.Fit,
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .padding(12.dp)
+                                )
+                            }
                         }
                     }
                 }

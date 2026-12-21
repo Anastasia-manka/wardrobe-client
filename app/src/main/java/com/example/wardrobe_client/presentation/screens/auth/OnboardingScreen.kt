@@ -1,5 +1,7 @@
 package com.example.wardrobe_client.presentation.screens.auth
 
+import com.example.wardrobe_client.presentation.theme.ShugaiItemBackground
+import com.example.wardrobe_client.presentation.components.toTrimmedImageUrl
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -104,13 +106,16 @@ fun OnboardingScreen(
                             .fillMaxWidth()
                             .aspectRatio(174f / 201f)
                             .clip(RoundedCornerShape(30.dp))
+                            .background(ShugaiItemBackground)
                             .clickable { viewModel.toggleSelection(item.id) }
                     ) {
                         AsyncImage(
-                            model = item.imageUrl,
+                            model = item.imageUrl.toTrimmedImageUrl(),
                             contentDescription = item.categoryName,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize()
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(16.dp)
                         )
 
                         if (isSelected) {

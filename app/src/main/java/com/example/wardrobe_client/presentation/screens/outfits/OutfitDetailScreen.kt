@@ -1,5 +1,8 @@
 package com.example.wardrobe_client.presentation.screens.outfits
 
+import androidx.compose.foundation.layout.padding
+import com.example.wardrobe_client.presentation.components.toTrimmedImageUrl
+import com.example.wardrobe_client.presentation.theme.ShugaiItemBackground
 import com.example.wardrobe_client.presentation.components.RoundIconButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -226,14 +229,23 @@ fun OutfitDetailScreen(
                 )
             }
 
-            AsyncImage(
-                model = outfit.coverUrl,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
+            Box(
                 modifier = Modifier
+                    .padding(horizontal = 24.dp)
                     .fillMaxWidth()
                     .aspectRatio(1f)
-            )
+                    .clip(RoundedCornerShape(30.dp))
+                    .background(ShugaiItemBackground)
+            ) {
+                AsyncImage(
+                    model = outfit.coverUrl,
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(24.dp)
+                )
+            }
 
             Spacer(modifier = Modifier.height(24.dp))
 
@@ -261,13 +273,14 @@ fun OutfitDetailScreen(
                     ) {
                         items(outfit.items) { outfitItem ->
                             AsyncImage(
-                                model = outfitItem.imageUrl,
+                                model = outfitItem.imageUrl.toTrimmedImageUrl(),
                                 contentDescription = null,
-                                contentScale = ContentScale.Crop,
+                                contentScale = ContentScale.Fit,
                                 modifier = Modifier
                                     .size(90.dp)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(Color(0xFFF5F5F5))
+                                    .background(ShugaiItemBackground)
+                                    .padding(8.dp)
                             )
                         }
                     }

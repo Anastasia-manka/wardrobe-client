@@ -1,5 +1,8 @@
 package com.example.wardrobe_client.presentation.screens.outfits
 
+import androidx.compose.foundation.layout.padding
+import com.example.wardrobe_client.presentation.components.toTrimmedImageUrl
+import com.example.wardrobe_client.presentation.theme.ShugaiItemBackground
 import com.example.wardrobe_client.presentation.theme.ShugaiDanger
 import com.example.wardrobe_client.presentation.components.RoundIconButton
 import androidx.compose.foundation.shape.CircleShape
@@ -91,38 +94,47 @@ fun OutfitEditorScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(1f)
-                    .background(Color.White)
+                    .background(ShugaiItemBackground)
                     .clipToBounds()
                     .onSizeChanged { size ->
                         canvasSize = Offset(size.width.toFloat(), size.height.toFloat())
                     }
             ) {
+                val density = LocalDensity.current
                 uiState.canvasItems.forEachIndexed { index, canvasItem ->
-                    var scale by remember(index) { mutableFloatStateOf(canvasItem.scale) }
-                    var offsetX by remember(index) { mutableFloatStateOf(canvasItem.x * canvasSize.x) }
-                    var offsetY by remember(index) { mutableFloatStateOf(canvasItem.y * canvasSize.y) }
+                    val currentItem by rememberUpdatedState(canvasItem)
+                    val itemSizePx = canvasSize.x * OUTFIT_ITEM_SIZE_RATIO * canvasItem.scale
 
                     Box(
                         modifier = Modifier
-                            .offset { IntOffset(offsetX.roundToInt(), offsetY.roundToInt()) }
-                            .size((100 * scale).dp)
+                            .offset {
+                                IntOffset(
+                                    (canvasItem.x * canvasSize.x).roundToInt(),
+                                    (canvasItem.y * canvasSize.y).roundToInt()
+                                )
+                            }
+                            .size(with(density) { itemSizePx.toDp() })
                             .pointerInput(index) {
                                 detectTransformGestures { _, pan, zoom, _ ->
-                                    scale = (scale * zoom).coerceIn(0.3f, 3f)
-                                    val itemSize = 100 * scale
-                                    offsetX = (offsetX + pan.x).coerceIn(0f, canvasSize.x - itemSize)
-                                    offsetY = (offsetY + pan.y).coerceIn(0f, canvasSize.y - itemSize)
-                                    viewModel.updateItemPosition(
+                                    val item = currentItem
+                                    val newScale = (item.scale * zoom).coerceIn(0.3f, 3f)
+                                    val size = canvasSize.x * OUTFIT_ITEM_SIZE_RATIO * newScale
+                                    val overflow = size * OUTFIT_ITEM_OVERFLOW_RATIO
+                                    val newX = (item.x * canvasSize.x + pan.x)
+                                        .coerceIn(-overflow, (canvasSize.x - size + overflow).coerceAtLeast(-overflow))
+                                    val newY = (item.y * canvasSize.y + pan.y)
+                                        .coerceIn(-overflow, (canvasSize.y - size + overflow).coerceAtLeast(-overflow))
+                                    viewModel.updateItemTransform(
                                         index,
-                                        offsetX / canvasSize.x,
-                                        offsetY / canvasSize.y
+                                        newX / canvasSize.x,
+                                        newY / canvasSize.y,
+                                        newScale
                                     )
-                                    viewModel.updateItemScale(index, scale)
                                 }
                             }
                     ) {
                         AsyncImage(
-                            model = canvasItem.clothingItem.imageUrl,
+                            model = canvasItem.clothingItem.imageUrl.toTrimmedImageUrl(),
                             contentDescription = null,
                             contentScale = ContentScale.Fit,
                             modifier = Modifier.fillMaxSize()
@@ -159,14 +171,15 @@ fun OutfitEditorScreen(
                 ) {
                     items(uiState.availableItems) { item ->
                         AsyncImage(
-                            model = item.imageUrl,
+                            model = item.imageUrl.toTrimmedImageUrl(),
                             contentDescription = item.categoryName,
-                            contentScale = ContentScale.Crop,
+                            contentScale = ContentScale.Fit,
                             modifier = Modifier
                                 .size(72.dp)
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(Color(0xFFF5F5F5))
+                                .background(ShugaiItemBackground)
                                 .clickable { viewModel.addItemToCanvas(item) }
+                                .padding(6.dp)
                         )
                     }
                 }

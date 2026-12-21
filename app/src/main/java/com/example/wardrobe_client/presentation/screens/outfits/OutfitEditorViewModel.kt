@@ -1,5 +1,6 @@
 package com.example.wardrobe_client.presentation.screens.outfits
 
+import com.example.wardrobe_client.presentation.components.toTrimmedImageUrl
 import com.example.wardrobe_client.R
 import com.example.wardrobe_client.presentation.message.AppMessageBus
 import android.content.Context
@@ -122,6 +123,14 @@ class OutfitEditorViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(canvasItems = current)
     }
 
+    fun updateItemTransform(index: Int, x: Float, y: Float, scale: Float) {
+        val current = _uiState.value.canvasItems.toMutableList()
+        if (index < current.size) {
+            current[index] = current[index].copy(x = x, y = y, scale = scale)
+            _uiState.value = _uiState.value.copy(canvasItems = current)
+        }
+    }
+
     fun updateItemPosition(index: Int, x: Float, y: Float) {
         val current = _uiState.value.canvasItems.toMutableList()
         if (index < current.size) {
@@ -210,7 +219,7 @@ class OutfitEditorViewModel @Inject constructor(
         val outputSize = 1080
         val bitmap = Bitmap.createBitmap(outputSize, outputSize, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        canvas.drawColor(android.graphics.Color.WHITE)
+        val contentBounds = android.graphics.Rect()
 
         val imageLoader = coil.ImageLoader(context)
         val scaleX = outputSize / canvasSize.x
@@ -219,7 +228,7 @@ class OutfitEditorViewModel @Inject constructor(
         items.forEach { canvasItem ->
             try {
                 val request = coil.request.ImageRequest.Builder(context)
-                    .data(canvasItem.clothingItem.imageUrl)
+                    .data(canvasItem.clothingItem.imageUrl.toTrimmedImageUrl())
                     .allowHardware(false)
                     .build()
                 val result = imageLoader.execute(request)
@@ -227,7 +236,7 @@ class OutfitEditorViewModel @Inject constructor(
                     val drawable = result.drawable
                     val sourceBitmap = (drawable as android.graphics.drawable.BitmapDrawable).bitmap
 
-                    val itemSizePx = (canvasItem.scale * outputSize * 0.26f).toInt().coerceAtLeast(1)
+                    val itemSizePx = (canvasItem.scale * outputSize * OUTFIT_ITEM_SIZE_RATIO).toInt().coerceAtLeast(1)
                     val x = (canvasItem.x * outputSize)
                     val y = (canvasItem.y * outputSize)
 
@@ -245,27 +254,52 @@ class OutfitEditorViewModel @Inject constructor(
                         scaledWidth = (itemSizePx * aspectRatio).toInt().coerceAtLeast(1)
                     }
 
+                    val left = x + (itemSizePx - scaledWidth) / 2f
+                    val top = y + (itemSizePx - scaledHeight) / 2f
                     val scaled = Bitmap.createScaledBitmap(sourceBitmap, scaledWidth, scaledHeight, true)
-                    canvas.drawBitmap(scaled, x, y, null)
+                    canvas.drawBitmap(scaled, left, top, null)
+                    contentBounds.union(
+                        left.toInt(),
+                        top.toInt(),
+                        left.toInt() + scaledWidth,
+                        top.toInt() + scaledHeight
+                    )
                     scaled.recycle()
                 }
             } catch (e: Exception) {
                 android.util.Log.e("OutfitEditor", "Failed to draw item: ${canvasItem.clothingItem.id}", e)
             }
         }
-        bitmap
+        cropToContent(bitmap, contentBounds)
+    }
+
+    private fun cropToContent(bitmap: Bitmap, bounds: android.graphics.Rect): Bitmap {
+        if (bounds.isEmpty) return bitmap
+        val padding = (maxOf(bounds.width(), bounds.height()) * COVER_PADDING_RATIO).toInt()
+        val left = (bounds.left - padding).coerceAtLeast(0)
+        val top = (bounds.top - padding).coerceAtLeast(0)
+        val right = (bounds.right + padding).coerceAtMost(bitmap.width)
+        val bottom = (bounds.bottom + padding).coerceAtMost(bitmap.height)
+        if (right <= left || bottom <= top) return bitmap
+        val cropped = Bitmap.createBitmap(bitmap, left, top, right - left, bottom - top)
+        if (cropped != bitmap) bitmap.recycle()
+        return cropped
     }
 
     private suspend fun uploadBitmap(bitmap: Bitmap): String? {
         return withContext(Dispatchers.IO) {
             runCatching {
-                val file = File(context.cacheDir, "outfit_cover_${System.currentTimeMillis()}.jpg")
+                val file = File(context.cacheDir, "outfit_cover_${System.currentTimeMillis()}.png")
                 val stream = ByteArrayOutputStream()
-                bitmap.compress(Bitmap.CompressFormat.JPEG, 90, stream)
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
                 file.writeBytes(stream.toByteArray())
                 val uri = android.net.Uri.fromFile(file)
-                cloudinaryUploader.uploadImage(uri).getOrNull()
+                cloudinaryUploader.uploadImage(uri, fileName = "outfit.png").getOrNull()
             }.getOrNull()
         }
     }
 }
+
+private const val COVER_PADDING_RATIO = 0.06f
+const val OUTFIT_ITEM_SIZE_RATIO = 0.26f
+const val OUTFIT_ITEM_OVERFLOW_RATIO = 0.25f
