@@ -1,5 +1,7 @@
 package com.example.wardrobe_client.presentation.screens.clothing
 
+import com.example.wardrobe_client.presentation.components.toTrimmedImageUrl
+import com.example.wardrobe_client.presentation.theme.ShugaiItemBackground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -156,7 +158,7 @@ fun ClothingScreen(
                                     .fillMaxWidth()
                                     .aspectRatio(174f / 201f)
                                     .clip(RoundedCornerShape(30.dp))
-                                    .background(Color(0xFFD9D9D9))
+                                    .background(ShugaiItemBackground)
                                     .clickable {
                                         navController.navigate(
                                             Screen.ClothingItemDetail.createRoute(item.id)
@@ -164,10 +166,12 @@ fun ClothingScreen(
                                     }
                             ) {
                                 AsyncImage(
-                                    model = item.imageUrl,
+                                    model = item.imageUrl.toTrimmedImageUrl(),
                                     contentDescription = item.categoryName,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxSize()
+                                    contentScale = ContentScale.Fit,
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .padding(16.dp)
                                 )
                             }
                         }

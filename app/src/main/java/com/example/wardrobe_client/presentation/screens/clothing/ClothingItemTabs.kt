@@ -1,5 +1,7 @@
 package com.example.wardrobe_client.presentation.screens.clothing
 
+import com.example.wardrobe_client.presentation.components.toTrimmedImageUrl
+import com.example.wardrobe_client.presentation.theme.ShugaiItemBackground
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -89,20 +91,28 @@ fun ClothingItemOutfitsTab(
     }
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
-        contentPadding = PaddingValues(8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         items(outfits) { outfit ->
-            AsyncImage(
-                model = outfit.coverUrl,
-                contentDescription = outfit.styleName,
-                contentScale = ContentScale.Crop,
+            Box(
                 modifier = Modifier
-                    .aspectRatio(1f)
-                    .clip(RoundedCornerShape(12.dp))
+                    .fillMaxWidth()
+                    .aspectRatio(174f / 201f)
+                    .clip(RoundedCornerShape(30.dp))
+                    .background(ShugaiItemBackground)
                     .clickable { onOutfitClick(outfit.id) }
-            )
+            ) {
+                AsyncImage(
+                    model = outfit.coverUrl,
+                    contentDescription = outfit.styleName,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(12.dp)
+                )
+            }
         }
     }
 }
@@ -131,26 +141,32 @@ fun ClothingItemCompatibleTab(
         }
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
-            contentPadding = PaddingValues(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
             modifier = if (compatibleItems.isEmpty()) Modifier else Modifier.weight(1f)
         ) {
             items(compatibleItems) { item ->
-                Box {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(174f / 201f)
+                        .clip(RoundedCornerShape(30.dp))
+                        .background(ShugaiItemBackground)
+                        .clickable { onItemClick(item.id) }
+                ) {
                     AsyncImage(
-                        model = item.imageUrl,
+                        model = item.imageUrl.toTrimmedImageUrl(),
                         contentDescription = item.categoryName,
-                        contentScale = ContentScale.Crop,
+                        contentScale = ContentScale.Fit,
                         modifier = Modifier
-                            .aspectRatio(1f)
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable { onItemClick(item.id) }
+                            .fillMaxSize()
+                            .padding(16.dp)
                     )
                     Box(
                         modifier = Modifier
                             .align(Alignment.TopEnd)
-                            .padding(6.dp)
+                            .padding(12.dp)
                             .size(24.dp)
                             .clip(CircleShape)
                             .background(Color.White.copy(alpha = 0.85f))

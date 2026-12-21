@@ -1,6 +1,8 @@
 package com.example.wardrobe_client.presentation.screens.clothing
 
 
+import com.example.wardrobe_client.presentation.components.toTrimmedImageUrl
+import com.example.wardrobe_client.presentation.theme.ShugaiItemBackground
 import com.example.wardrobe_client.presentation.components.clearFocusOnTap
 import com.example.wardrobe_client.presentation.components.RoundIconButton
 import androidx.compose.foundation.Image
@@ -272,15 +274,16 @@ fun ClothingItemDetailScreen(
             }
 
             AsyncImage(
-                model = item.imageUrl,
+                model = item.imageUrl.toTrimmedImageUrl(),
                 contentDescription = item.categoryName,
-                contentScale = ContentScale.Crop,
+                contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .padding(horizontal = 24.dp)
                     .fillMaxWidth()
                     .height(300.dp)
                     .clip(RoundedCornerShape(30.dp))
-                    .background(Color(0xFFD9D9D9))
+                    .background(ShugaiItemBackground)
+                    .padding(24.dp)
             )
 
             Spacer(modifier = Modifier.height(16.dp))

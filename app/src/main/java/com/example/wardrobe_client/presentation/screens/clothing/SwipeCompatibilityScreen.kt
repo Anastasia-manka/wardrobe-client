@@ -1,5 +1,7 @@
 package com.example.wardrobe_client.presentation.screens.clothing
 
+import com.example.wardrobe_client.presentation.components.toTrimmedImageUrl
+import com.example.wardrobe_client.presentation.theme.ShugaiItemBackground
 import com.example.wardrobe_client.presentation.theme.YauzaFont
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -122,14 +124,16 @@ fun SwipeCompatibilityScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .clip(RoundedCornerShape(30.dp))
-                        .background(Color(0xFFD9D9D9))
+                        .background(ShugaiItemBackground)
                 ) {
                     if (source != null) {
                         AsyncImage(
-                            model = source.imageUrl,
+                            model = source.imageUrl.toTrimmedImageUrl(),
                             contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize()
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(24.dp)
                         )
                     }
                 }
@@ -142,7 +146,7 @@ fun SwipeCompatibilityScreen(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .clip(RoundedCornerShape(30.dp))
-                                .background(Color(0xFFD9D9D9)),
+                                .background(ShugaiItemBackground),
                             contentAlignment = Alignment.Center
                         ) {
                             CircularProgressIndicator(color = ShugaiBluePrimary)
@@ -154,7 +158,7 @@ fun SwipeCompatibilityScreen(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .clip(RoundedCornerShape(30.dp))
-                                .background(Color(0xFFD9D9D9)),
+                                .background(ShugaiItemBackground),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
@@ -238,7 +242,7 @@ private fun SwipeCard(
                 .offset { IntOffset(offsetX.value.roundToInt(), 0) }
                 .rotate(rotation)
                 .clip(RoundedCornerShape(30.dp))
-                .background(Color(0xFFD9D9D9))
+                .background(ShugaiItemBackground)
                 .pointerInput(Unit) {
                     detectHorizontalDragGestures(
                         onDragEnd = {
@@ -283,12 +287,13 @@ private fun SwipeCard(
                 }
         ) {
             AsyncImage(
-                model = imageUrl,
+                model = imageUrl.toTrimmedImageUrl(),
                 contentDescription = null,
-                contentScale = ContentScale.Crop,
+                contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .fillMaxSize()
                     .clip(RoundedCornerShape(30.dp))
+                    .padding(24.dp)
             )
 
             if (greenAlpha > 0f) {

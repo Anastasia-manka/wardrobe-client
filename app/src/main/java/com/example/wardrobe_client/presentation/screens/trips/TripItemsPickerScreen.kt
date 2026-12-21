@@ -1,5 +1,7 @@
 package com.example.wardrobe_client.presentation.screens.trips
 
+import com.example.wardrobe_client.presentation.components.toTrimmedImageUrl
+import com.example.wardrobe_client.presentation.theme.ShugaiItemBackground
 import com.example.wardrobe_client.presentation.components.RoundIconButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -163,14 +165,16 @@ private fun PickerItemCard(
             .fillMaxWidth()
             .height(201.dp)
             .clip(RoundedCornerShape(30.dp))
-            .background(Color(0xFFD9D9D9))
+            .background(ShugaiItemBackground)
             .clickable(onClick = onClick)
     ) {
         AsyncImage(
-            model = item.imageUrl,
+            model = item.imageUrl.toTrimmedImageUrl(),
             contentDescription = item.categoryName,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+            contentScale = ContentScale.Fit
         )
         if (isAdded) {
             Box(

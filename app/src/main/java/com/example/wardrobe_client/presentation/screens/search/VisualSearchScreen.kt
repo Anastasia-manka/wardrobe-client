@@ -1,5 +1,7 @@
 package com.example.wardrobe_client.presentation.screens.search
 
+import com.example.wardrobe_client.presentation.components.toTrimmedImageUrl
+import com.example.wardrobe_client.presentation.theme.ShugaiItemBackground
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -164,7 +166,7 @@ fun VisualSearchScreen(
                                     .padding(horizontal = 24.dp)
                                     .aspectRatio(1f)
                                     .clip(RoundedCornerShape(30.dp))
-                                    .background(Color(0xFFD9D9D9))
+                                    .background(ShugaiItemBackground)
                             ) {
                                 AsyncImage(
                                     model = uiState.selectedImageUri,
@@ -277,14 +279,16 @@ private fun SearchItemRow(
                     .weight(1f)
                     .aspectRatio(174f / 201f)
                     .clip(RoundedCornerShape(30.dp))
-                    .background(Color(0xFFD9D9D9))
+                    .background(ShugaiItemBackground)
                     .clickable { onItemClick(item) }
             ) {
                 AsyncImage(
-                    model = item.imageUrl,
+                    model = item.imageUrl.toTrimmedImageUrl(),
                     contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp)
                 )
             }
         }
