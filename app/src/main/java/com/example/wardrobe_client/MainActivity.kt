@@ -1,5 +1,6 @@
 package com.example.wardrobe_client
 
+import com.example.wardrobe_client.presentation.theme.ShugaiScreenBackground
 import com.example.wardrobe_client.R
 import com.example.wardrobe_client.presentation.message.AppMessage
 import androidx.compose.runtime.collectAsState
@@ -72,7 +73,7 @@ class MainActivity : ComponentActivity() {
 
                 Box(modifier = Modifier.fillMaxSize()) {
                     Scaffold(
-                        containerColor = Color.Transparent,
+                        containerColor = ShugaiScreenBackground,
                         contentWindowInsets = WindowInsets(0),
                         bottomBar = {
                             if (showBottomBar) {
@@ -99,10 +100,13 @@ class MainActivity : ComponentActivity() {
                                 .fillMaxSize()
                                 .padding(paddingValues)
                         ) {
-                            AppNavGraph(
-                                navController = navController,
-                                startDestination = Screen.Login.route
-                            )
+                            val startDestination by mainViewModel.startDestination.collectAsState()
+                            startDestination?.let { destination ->
+                                AppNavGraph(
+                                    navController = navController,
+                                    startDestination = destination
+                                )
+                            }
                         }
                     }
 

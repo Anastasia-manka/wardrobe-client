@@ -1,5 +1,7 @@
 package com.example.wardrobe_client.presentation
 
+import com.example.wardrobe_client.presentation.navigation.Screen
+import com.example.wardrobe_client.domain.usecase.auth.GetTokenUseCase
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.wardrobe_client.R
@@ -18,6 +20,7 @@ import javax.inject.Inject
 @HiltViewModel
 class MainViewModel @Inject constructor(
     observeSessionExpiredUseCase: ObserveSessionExpiredUseCase,
+    private val getTokenUseCase: GetTokenUseCase,
     private val observeNetworkStatusUseCase: ObserveNetworkStatusUseCase,
     private val messageBus: AppMessageBus
 ) : ViewModel() {
@@ -29,7 +32,18 @@ class MainViewModel @Inject constructor(
     private val _isOnline = MutableStateFlow(true)
     val isOnline: StateFlow<Boolean> = _isOnline.asStateFlow()
 
+    private val _startDestination = MutableStateFlow<String?>(null)
+    val startDestination: StateFlow<String?> = _startDestination.asStateFlow()
+
     init {
+        viewModelScope.launch {
+            val token = getTokenUseCase()
+            _startDestination.value = if (token.isNullOrBlank()) {
+                Screen.Login.route
+            } else {
+                Screen.Clothing.route
+            }
+        }
         viewModelScope.launch {
             var wasOffline = false
             observeNetworkStatusUseCase().collect { online ->
