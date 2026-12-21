@@ -1,5 +1,10 @@
 package com.example.wardrobe_client.presentation.screens.outfits
 
+import com.example.wardrobe_client.domain.model.Outfit
+import com.example.wardrobe_client.domain.usecase.outfit.GetCachedOutfitsUseCase
+import com.example.wardrobe_client.domain.usecase.clothing.GetCachedClothingItemsUseCase
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.async
 import com.example.wardrobe_client.presentation.components.toTrimmedImageUrl
 import com.example.wardrobe_client.R
 import com.example.wardrobe_client.presentation.message.AppMessageBus
@@ -57,6 +62,8 @@ class OutfitEditorViewModel @Inject constructor(
     private val updateOutfitUseCase: UpdateOutfitUseCase,
     private val getOutfitUseCase: GetOutfitUseCase,
     private val getClothingItemsUseCase: GetClothingItemsUseCase,
+    private val getCachedClothingItemsUseCase: GetCachedClothingItemsUseCase,
+    private val getCachedOutfitsUseCase: GetCachedOutfitsUseCase,
     private val getReferencesUseCase: GetReferencesUseCase,
     private val cloudinaryUploader: CloudinaryUploader,
     savedStateHandle: SavedStateHandle,
@@ -69,10 +76,11 @@ class OutfitEditorViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(OutfitEditorUiState())
     val uiState: StateFlow<OutfitEditorUiState> = _uiState.asStateFlow()
 
+    private var canvasEdited = false
+
     init {
         loadReferences()
-        loadAvailableItems()
-        if (isEditMode) loadOutfit()
+        loadData()
     }
 
     private fun loadReferences() {
@@ -84,46 +92,55 @@ class OutfitEditorViewModel @Inject constructor(
         }
     }
 
-    private fun loadAvailableItems() {
+    private fun loadData() {
         viewModelScope.launch {
-            getClothingItemsUseCase()
-                .onSuccess { items ->
-                    _uiState.value = _uiState.value.copy(availableItems = items)
-                }
+            val cachedItems = getCachedClothingItemsUseCase()
+            if (cachedItems.isNotEmpty()) {
+                _uiState.update { it.copy(availableItems = cachedItems) }
+            }
+            if (isEditMode && cachedItems.isNotEmpty()) {
+                getCachedOutfitsUseCase()
+                    .find { it.id == outfitId }
+                    ?.let { applyOutfit(it, cachedItems) }
+            }
+
+            val itemsRequest = async { getClothingItemsUseCase() }
+            val outfitRequest = if (isEditMode) async { getOutfitUseCase(outfitId!!) } else null
+
+            val freshItems = itemsRequest.await().getOrNull()
+            if (freshItems != null) {
+                _uiState.update { it.copy(availableItems = freshItems) }
+            }
+            val outfit = outfitRequest?.await()?.getOrNull()
+            if (outfit != null && !canvasEdited) {
+                applyOutfit(outfit, freshItems ?: cachedItems)
+            }
         }
     }
 
-    private fun loadOutfit() {
-        viewModelScope.launch {
-            getOutfitUseCase(outfitId!!)
-                .onSuccess { outfit ->
-                    val canvasItems = outfit.items.mapNotNull { outfitItem ->
-                        val clothingItem = _uiState.value.availableItems
-                            .find { it.id == outfitItem.itemId }
-                        clothingItem?.let {
-                            CanvasItem(
-                                clothingItem = it,
-                                x = outfitItem.x,
-                                y = outfitItem.y,
-                                scale = outfitItem.scale
-                            )
-                        }
-                    }
-                    _uiState.value = _uiState.value.copy(
-                        selectedStyleId = outfit.styleId,
-                        canvasItems = canvasItems
-                    )
-                }
+    private fun applyOutfit(outfit: Outfit, items: List<ClothingItem>) {
+        val canvasItems = outfit.items.mapNotNull { outfitItem ->
+            items.find { it.id == outfitItem.itemId }?.let {
+                CanvasItem(
+                    clothingItem = it,
+                    x = outfitItem.x,
+                    y = outfitItem.y,
+                    scale = outfitItem.scale
+                )
+            }
         }
+        _uiState.update { it.copy(selectedStyleId = outfit.styleId, canvasItems = canvasItems) }
     }
 
     fun addItemToCanvas(item: ClothingItem) {
+        canvasEdited = true
         val current = _uiState.value.canvasItems.toMutableList()
         current.add(CanvasItem(clothingItem = item, x = 0.1f, y = 0.1f, scale = 1f))
         _uiState.value = _uiState.value.copy(canvasItems = current)
     }
 
     fun updateItemTransform(index: Int, x: Float, y: Float, scale: Float) {
+        canvasEdited = true
         val current = _uiState.value.canvasItems.toMutableList()
         if (index < current.size) {
             current[index] = current[index].copy(x = x, y = y, scale = scale)
@@ -148,6 +165,7 @@ class OutfitEditorViewModel @Inject constructor(
     }
 
     fun removeItemFromCanvas(index: Int) {
+        canvasEdited = true
         val current = _uiState.value.canvasItems.toMutableList()
         if (index < current.size) {
             current.removeAt(index)
@@ -156,6 +174,7 @@ class OutfitEditorViewModel @Inject constructor(
     }
 
     fun onStyleChange(styleId: String) {
+        canvasEdited = true
         _uiState.value = _uiState.value.copy(selectedStyleId = styleId, styleError = false)
     }
 

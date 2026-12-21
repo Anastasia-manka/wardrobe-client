@@ -1,5 +1,10 @@
 package com.example.wardrobe_client.presentation.screens.outfits
 
+import com.example.wardrobe_client.domain.model.ClothingItem
+import com.example.wardrobe_client.domain.usecase.outfit.GetCachedOutfitsUseCase
+import com.example.wardrobe_client.domain.usecase.clothing.GetCachedClothingItemsUseCase
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.async
 import com.example.wardrobe_client.presentation.message.AppMessageBus
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -27,6 +32,8 @@ class OutfitDetailViewModel @Inject constructor(
     private val getOutfitUseCase: GetOutfitUseCase,
     private val deleteOutfitUseCase: DeleteOutfitUseCase,
     private val getClothingItemsUseCase: GetClothingItemsUseCase,
+    private val getCachedClothingItemsUseCase: GetCachedClothingItemsUseCase,
+    private val getCachedOutfitsUseCase: GetCachedOutfitsUseCase,
     savedStateHandle: SavedStateHandle,
     private val messageBus: AppMessageBus
 ) : ViewModel() {
@@ -38,33 +45,37 @@ class OutfitDetailViewModel @Inject constructor(
 
     fun loadOutfit() {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = _uiState.value.outfit == null)
-            getOutfitUseCase(outfitId)
-                .onSuccess { outfit ->
-                    getClothingItemsUseCase()
-                        .onSuccess { allItems ->
-                            val itemsWithImages = outfit.items.map { outfitItem ->
-                                val found = allItems.find { it.id == outfitItem.itemId }
-                                outfitItem.copy(imageUrl = found?.imageUrl ?: "")
-                            }
-                            _uiState.value = _uiState.value.copy(
-                                isLoading = false,
-                                outfit = outfit.copy(items = itemsWithImages)
-                            )
-                        }
-                        .onFailure {
-                            _uiState.value = _uiState.value.copy(
-                                isLoading = false,
-                                outfit = outfit
-                            )
-                        }
-                }
-                .onFailure { error ->
-                    _uiState.value = _uiState.value.copy(isLoading = false)
-                    messageBus.showError(error)
-                }
+            if (_uiState.value.outfit == null) {
+                getCachedOutfitsUseCase()
+                    .find { it.id == outfitId }
+                    ?.let { cached ->
+                        val cachedItems = getCachedClothingItemsUseCase()
+                        _uiState.update { it.copy(outfit = cached.withItemImages(cachedItems)) }
+                    }
+            }
+            _uiState.update { it.copy(isLoading = it.outfit == null) }
+
+            val outfitRequest = async { getOutfitUseCase(outfitId) }
+            val itemsRequest = async { getClothingItemsUseCase() }
+
+            val outfit = outfitRequest.await().getOrElse { error ->
+                _uiState.update { it.copy(isLoading = false) }
+                messageBus.showError(error)
+                return@launch
+            }
+            val items = itemsRequest.await().getOrNull() ?: getCachedClothingItemsUseCase()
+            _uiState.update {
+                it.copy(isLoading = false, outfit = outfit.withItemImages(items))
+            }
         }
     }
+
+    private fun Outfit.withItemImages(items: List<ClothingItem>): Outfit = copy(
+        items = this.items.map { outfitItem ->
+            val found = items.find { it.id == outfitItem.itemId }
+            outfitItem.copy(imageUrl = found?.imageUrl ?: outfitItem.imageUrl)
+        }
+    )
 
     fun deleteOutfit() {
         viewModelScope.launch {
