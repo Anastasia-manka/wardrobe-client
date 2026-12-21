@@ -1,5 +1,8 @@
 package com.example.wardrobe_client.data.repository
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import com.example.wardrobe_client.data.local.WardrobeDatabase
 import retrofit2.HttpException
 import com.example.wardrobe_client.domain.model.AppError
 import com.example.wardrobe_client.data.remote.error.safeCall
@@ -17,7 +20,9 @@ import javax.inject.Inject
 
 class AuthRepositoryImpl @Inject constructor(
     private val authApi: AuthApi,
-    private val dataStore: DataStore<Preferences>
+    private val dataStore: DataStore<Preferences>,
+    private val database: WardrobeDatabase,
+    private val referenceRepository: ReferenceRepositoryImpl
 ) : AuthRepository {
 
     companion object {
@@ -68,5 +73,13 @@ class AuthRepositoryImpl @Inject constructor(
 
     override suspend fun clearToken() {
         dataStore.edit { it.remove(TOKEN_KEY) }
+    }
+
+    override suspend fun clearSession() {
+        clearToken()
+        referenceRepository.clearMemoryCache()
+        withContext(Dispatchers.IO) {
+            database.clearAllTables()
+        }
     }
 }

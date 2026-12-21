@@ -11,6 +11,7 @@ interface ClothingItemRepository {
         materialId: String? = null,
         labelId: String? = null
     ): Result<List<ClothingItem>>
+    suspend fun getCachedItems(): List<ClothingItem>
     suspend fun getItem(id: String): Result<ClothingItem>
     suspend fun createItem(item: ClothingItem, imageUrl: String): Result<ClothingItem>
     suspend fun updateItem(id: String, item: ClothingItem, imageUrl: String?): Result<ClothingItem>

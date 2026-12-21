@@ -1,5 +1,8 @@
 package com.example.wardrobe_client.data.repository
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.NonCancellable
+import kotlin.coroutines.cancellation.CancellationException
 import com.example.wardrobe_client.data.remote.error.safeCall
 import com.example.wardrobe_client.data.local.dao.TripDao
 import com.example.wardrobe_client.data.mapper.toDomain
@@ -21,11 +24,24 @@ class TripRepositoryImpl @Inject constructor(
     override suspend fun getTrips(): Result<List<Trip>> = safeCall {
         try {
             val trips = tripApi.getTrips()
-            tripDao.insertAll(trips.map { it.toEntity() })
+            withContext(NonCancellable) {
+                tripDao.deleteAll()
+                tripDao.insertAll(trips.map { it.toEntity() })
+            }
             trips.map { it.toDomain() }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            tripDao.getAllTrips().first().map { it.toDomain() }
+            getCachedTrips()
         }
+    }
+
+    override suspend fun getCachedTrips(): List<Trip> = try {
+        tripDao.getAllTrips().first().map { it.toDomain() }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        emptyList()
     }
 
     override suspend fun getTrip(id: String): Result<Trip> = safeCall {
@@ -33,6 +49,8 @@ class TripRepositoryImpl @Inject constructor(
             val trip = tripApi.getTrip(id)
             tripDao.insert(trip.toEntity())
             trip.toDomain()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             tripDao.getTripById(id)?.toDomain()
                 ?: throw Exception("Поездка не найдена")

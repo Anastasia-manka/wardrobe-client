@@ -1,5 +1,8 @@
 package com.example.wardrobe_client.data.repository
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.NonCancellable
+import kotlin.coroutines.cancellation.CancellationException
 import com.example.wardrobe_client.data.remote.error.safeCall
 import com.example.wardrobe_client.data.local.dao.OutfitDao
 import com.example.wardrobe_client.data.mapper.toDomain
@@ -22,11 +25,24 @@ class OutfitRepositoryImpl @Inject constructor(
     override suspend fun getOutfits(): Result<List<Outfit>> = safeCall {
         try {
             val outfits = outfitApi.getOutfits()
-            outfitDao.insertAll(outfits.map { it.toEntity() })
+            withContext(NonCancellable) {
+                outfitDao.deleteAll()
+                outfitDao.insertAll(outfits.map { it.toEntity() })
+            }
             outfits.map { it.toDomain() }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            outfitDao.getAllOutfits().first().map { it.toDomain() }
+            getCachedOutfits()
         }
+    }
+
+    override suspend fun getCachedOutfits(): List<Outfit> = try {
+        outfitDao.getAllOutfits().first().map { it.toDomain() }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        emptyList()
     }
 
     override suspend fun getOutfit(id: String): Result<Outfit> = safeCall {
@@ -34,6 +50,8 @@ class OutfitRepositoryImpl @Inject constructor(
             val outfit = outfitApi.getOutfit(id)
             outfitDao.insert(outfit.toEntity())
             outfit.toDomain()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             outfitDao.getOutfitById(id)?.toDomain()
                 ?: throw Exception("Наряд не найден")

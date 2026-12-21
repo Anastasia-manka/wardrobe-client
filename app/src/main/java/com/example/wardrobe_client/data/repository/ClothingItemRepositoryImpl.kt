@@ -1,5 +1,9 @@
 package com.example.wardrobe_client.data.repository
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.NonCancellable
+import kotlin.coroutines.cancellation.CancellationException
+import com.example.wardrobe_client.domain.model.matchesFilters
 import com.example.wardrobe_client.data.remote.error.safeCall
 import com.example.wardrobe_client.data.local.dao.ClothingItemDao
 import com.example.wardrobe_client.data.mapper.toDomain
@@ -26,13 +30,29 @@ class ClothingItemRepositoryImpl @Inject constructor(
         materialId: String?,
         labelId: String?
     ): Result<List<ClothingItem>> = safeCall {
+        val hasFilters = listOf(categoryId, seasonId, colorId, materialId, labelId).any { it != null }
         try {
             val items = clothingItemApi.getItems(categoryId, seasonId, colorId, materialId, labelId)
-            clothingItemDao.insertAll(items.map { it.toEntity() })
+            withContext(NonCancellable) {
+                if (!hasFilters) clothingItemDao.deleteAll()
+                clothingItemDao.insertAll(items.map { it.toEntity() })
+            }
             items.map { it.toDomain() }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            clothingItemDao.getAllItems().first().map { it.toDomain() }
+            getCachedItems().filter {
+                it.matchesFilters(categoryId, seasonId, colorId, materialId, labelId)
+            }
         }
+    }
+
+    override suspend fun getCachedItems(): List<ClothingItem> = try {
+        clothingItemDao.getAllItems().first().map { it.toDomain() }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        emptyList()
     }
 
     override suspend fun getItem(id: String): Result<ClothingItem> = safeCall {
@@ -40,6 +60,8 @@ class ClothingItemRepositoryImpl @Inject constructor(
             val item = clothingItemApi.getItem(id)
             clothingItemDao.insert(item.toEntity())
             item.toDomain()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             clothingItemDao.getItemById(id)?.toDomain()
                 ?: throw Exception("Вещь не найдена")

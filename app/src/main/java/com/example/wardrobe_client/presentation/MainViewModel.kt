@@ -1,5 +1,6 @@
 package com.example.wardrobe_client.presentation
 
+import com.example.wardrobe_client.domain.usecase.auth.LogoutUseCase
 import com.example.wardrobe_client.presentation.navigation.Screen
 import com.example.wardrobe_client.domain.usecase.auth.GetTokenUseCase
 import androidx.lifecycle.ViewModel
@@ -21,6 +22,7 @@ import javax.inject.Inject
 class MainViewModel @Inject constructor(
     observeSessionExpiredUseCase: ObserveSessionExpiredUseCase,
     private val getTokenUseCase: GetTokenUseCase,
+    private val logoutUseCase: LogoutUseCase,
     private val observeNetworkStatusUseCase: ObserveNetworkStatusUseCase,
     private val messageBus: AppMessageBus
 ) : ViewModel() {
@@ -60,5 +62,8 @@ class MainViewModel @Inject constructor(
 
     fun onSessionExpired() {
         messageBus.showError(R.string.error_session_expired)
+        viewModelScope.launch {
+            logoutUseCase()
+        }
     }
 }

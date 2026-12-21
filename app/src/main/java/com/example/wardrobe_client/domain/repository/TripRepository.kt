@@ -4,6 +4,7 @@ import com.example.wardrobe_client.domain.model.Trip
 
 interface TripRepository {
     suspend fun getTrips(): Result<List<Trip>>
+    suspend fun getCachedTrips(): List<Trip>
     suspend fun getTrip(id: String): Result<Trip>
     suspend fun createTrip(trip: Trip): Result<Trip>
     suspend fun updateTrip(id: String, trip: Trip): Result<Trip>

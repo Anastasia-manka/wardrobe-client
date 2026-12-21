@@ -16,3 +16,16 @@ data class ClothingItem(
     val storagePlace: String,
     val comment: String
 )
+
+fun ClothingItem.matchesFilters(
+    categoryId: String?,
+    seasonId: String?,
+    colorId: String?,
+    materialId: String?,
+    labelId: String?
+): Boolean =
+    (categoryId == null || this.categoryId == categoryId) &&
+        (seasonId == null || seasonId in seasonIds) &&
+        (colorId == null || this.colorId == colorId) &&
+        (materialId == null || this.materialId == materialId) &&
+        (labelId == null || labels.any { it.id == labelId })
