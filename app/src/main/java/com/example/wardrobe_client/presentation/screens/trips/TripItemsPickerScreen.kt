@@ -1,5 +1,6 @@
 package com.example.wardrobe_client.presentation.screens.trips
 
+import androidx.activity.compose.BackHandler
 import com.example.wardrobe_client.presentation.components.toTrimmedImageUrl
 import com.example.wardrobe_client.presentation.theme.ShugaiItemBackground
 import com.example.wardrobe_client.presentation.components.RoundIconButton
@@ -68,7 +69,11 @@ fun TripItemsPickerScreen(
     val filtered = viewModel.filteredItems()
 
     Column(modifier = Modifier.fillMaxSize()) {
-        TripItemsPickerHeader(onBack = { navController.popBackStack() })
+        BackHandler {
+            viewModel.finishSync { navController.popBackStack() }
+        }
+
+        TripItemsPickerHeader(onBack = { viewModel.finishSync { navController.popBackStack() } })
 
         when {
             uiState.isLoading -> {
@@ -113,11 +118,13 @@ fun TripItemsPickerScreen(
                 .clickable {
                     val openedFromDetail =
                         navController.previousBackStackEntry?.destination?.route == Screen.TripDetail.route
-                    if (openedFromDetail) {
-                        navController.popBackStack()
-                    } else {
-                        navController.navigate(Screen.TripDetail.createRoute(viewModel.getTripId())) {
-                            popUpTo(Screen.TripItemsPicker.route) { inclusive = true }
+                    viewModel.finishSync {
+                        if (openedFromDetail) {
+                            navController.popBackStack()
+                        } else {
+                            navController.navigate(Screen.TripDetail.createRoute(viewModel.getTripId())) {
+                                popUpTo(Screen.TripItemsPicker.route) { inclusive = true }
+                            }
                         }
                     }
                 },

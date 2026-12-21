@@ -1,5 +1,10 @@
 package com.example.wardrobe_client.presentation.screens.trips
 
+import com.example.wardrobe_client.domain.model.TripItem
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.flow.update
 import com.example.wardrobe_client.presentation.message.AppMessageBus
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
@@ -66,17 +71,44 @@ class TripDetailViewModel @Inject constructor(
         }
     }
 
+    private val syncMutex = Mutex()
+
     fun updatePackingStatus(itemId: String, isPacked: Boolean) {
-        viewModelScope.launch {
-            updatePackingStatusUseCase(tripId, itemId, isPacked)
-                .onSuccess { loadTrip() }
+        setPacked(itemId, isPacked)
+        viewModelScope.launch(NonCancellable) {
+            syncMutex.withLock {
+                updatePackingStatusUseCase(tripId, itemId, isPacked)
+                    .onFailure { error ->
+                        setPacked(itemId, !isPacked)
+                        messageBus.showError(error)
+                    }
+            }
         }
     }
 
     fun removeItem(itemId: String) {
-        viewModelScope.launch {
-            removeItemFromTripUseCase(tripId, itemId)
-                .onSuccess { loadTrip() }
+        updateTripItems { items -> items.filterNot { it.itemId == itemId } }
+        viewModelScope.launch(NonCancellable) {
+            syncMutex.withLock {
+                removeItemFromTripUseCase(tripId, itemId)
+                    .onFailure { error ->
+                        messageBus.showError(error)
+                        loadTrip()
+                    }
+            }
+        }
+    }
+
+    private fun setPacked(itemId: String, isPacked: Boolean) {
+        updateTripItems { items ->
+            items.map { if (it.itemId == itemId) it.copy(isPacked = isPacked) else it }
+        }
+    }
+
+    private fun updateTripItems(transform: (List<TripItem>) -> List<TripItem>) {
+        _uiState.update { state ->
+            val trip = state.trip ?: return@update state
+            state.copy(trip = trip.copy(items = transform(trip.items)))
         }
     }
 }

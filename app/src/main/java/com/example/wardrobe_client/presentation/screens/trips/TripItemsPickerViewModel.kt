@@ -1,5 +1,9 @@
 package com.example.wardrobe_client.presentation.screens.trips
 
+import com.example.wardrobe_client.domain.usecase.clothing.GetCachedClothingItemsUseCase
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.flow.update
 import com.example.wardrobe_client.presentation.message.AppMessageBus
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -27,6 +31,7 @@ data class TripItemsPickerUiState(
 @HiltViewModel
 class TripItemsPickerViewModel @Inject constructor(
     private val getClothingItemsUseCase: GetClothingItemsUseCase,
+    private val getCachedClothingItemsUseCase: GetCachedClothingItemsUseCase,
     private val getTripUseCase: GetTripUseCase,
     private val addItemToTripUseCase: AddItemToTripUseCase,
     private val removeItemFromTripUseCase: RemoveItemFromTripUseCase,
@@ -43,22 +48,27 @@ class TripItemsPickerViewModel @Inject constructor(
         load()
     }
 
+    private val syncMutex = Mutex()
+
     private fun load() {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true)
-            getClothingItemsUseCase()
-                .onSuccess { items ->
-                    _uiState.value = _uiState.value.copy(items = items, isLoading = false)
-                }
-                .onFailure { error ->
-                    _uiState.value = _uiState.value.copy(isLoading = false)
-                    messageBus.showError(error)
-                }
             getTripUseCase(tripId)
                 .onSuccess { trip ->
-                    _uiState.value = _uiState.value.copy(
-                        addedItemIds = trip.items.map { it.itemId }.toSet()
-                    )
+                    _uiState.update { state ->
+                        state.copy(addedItemIds = trip.items.map { it.itemId }.toSet())
+                    }
+                }
+        }
+        viewModelScope.launch {
+            val cached = getCachedClothingItemsUseCase()
+            _uiState.update { it.copy(items = cached, isLoading = cached.isEmpty()) }
+            getClothingItemsUseCase()
+                .onSuccess { items ->
+                    _uiState.update { it.copy(items = items, isLoading = false) }
+                }
+                .onFailure { error ->
+                    _uiState.update { it.copy(isLoading = false) }
+                    messageBus.showError(error)
                 }
         }
     }
@@ -68,25 +78,38 @@ class TripItemsPickerViewModel @Inject constructor(
     }
 
     fun toggleItem(itemId: String) {
-        val current = _uiState.value.addedItemIds
+        val add = itemId !in _uiState.value.addedItemIds
+        setAdded(itemId, add)
         viewModelScope.launch {
-            if (itemId in current) {
-                removeItemFromTripUseCase(tripId, itemId)
-                    .onSuccess {
-                        _uiState.value = _uiState.value.copy(
-                            addedItemIds = current - itemId
-                        )
-                    }
-            } else {
-                addItemToTripUseCase(tripId, itemId)
-                    .onSuccess {
-                        _uiState.value = _uiState.value.copy(
-                            addedItemIds = current + itemId
-                        )
-                    }
+            syncMutex.withLock {
+                val result = if (add) {
+                    addItemToTripUseCase(tripId, itemId)
+                } else {
+                    removeItemFromTripUseCase(tripId, itemId)
+                }
+                result.onFailure { error ->
+                    setAdded(itemId, !add)
+                    messageBus.showError(error)
+                }
             }
         }
     }
+
+    fun finishSync(onFinished: () -> Unit) {
+        viewModelScope.launch {
+            syncMutex.withLock { }
+            onFinished()
+        }
+    }
+
+    private fun setAdded(itemId: String, added: Boolean) {
+        _uiState.update { state ->
+            state.copy(
+                addedItemIds = if (added) state.addedItemIds + itemId else state.addedItemIds - itemId
+            )
+        }
+    }
+
     fun getTripId(): String = tripId
 
     fun filteredItems(): List<ClothingItem> {
