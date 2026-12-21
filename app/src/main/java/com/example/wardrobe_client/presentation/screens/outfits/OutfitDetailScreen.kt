@@ -280,6 +280,11 @@ fun OutfitDetailScreen(
                                     .size(90.dp)
                                     .clip(RoundedCornerShape(12.dp))
                                     .background(ShugaiItemBackground)
+                                    .clickable {
+                                        navController.navigate(
+                                            Screen.ClothingItemDetail.createRoute(outfitItem.itemId)
+                                        )
+                                    }
                                     .padding(8.dp)
                             )
                         }
