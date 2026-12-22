@@ -94,12 +94,8 @@ class MainActivity : ComponentActivity() {
                             }
                         },
                         floatingActionButtonPosition = FabPosition.End
-                    ) { paddingValues ->
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(paddingValues)
-                        ) {
+                    ) { _ ->
+                        Box(modifier = Modifier.fillMaxSize()) {
                             val startDestination by mainViewModel.startDestination.collectAsState()
                             startDestination?.let { destination ->
                                 AppNavGraph(

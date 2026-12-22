@@ -161,4 +161,8 @@
     <string name="error_item_in_use">This item is used in outfits or trips</string>
     <string name="network_restored">Connection restored</string>
     <string name="empty_search_query_hint">Try a different search</string>
+    <string name="outfit_download_photo">Download photo</string>
+    <string name="outfit_photo_saved">Photo saved to gallery</string>
+    <string name="error_photo_save">Couldn\'t save the photo</string>
+    <string name="error_storage_permission">Allow storage access to save the photo</string>
 </resources>

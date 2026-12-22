@@ -1,5 +1,7 @@
 package com.example.wardrobe_client.di
 
+import com.example.wardrobe_client.domain.repository.GalleryRepository
+import com.example.wardrobe_client.data.gallery.GalleryRepositoryImpl
 import com.example.wardrobe_client.domain.repository.NetworkStatusRepository
 import com.example.wardrobe_client.data.network.NetworkStatusRepositoryImpl
 import com.example.wardrobe_client.domain.repository.SessionRepository
@@ -65,4 +67,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindNetworkStatusRepository(impl: NetworkStatusRepositoryImpl): NetworkStatusRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindGalleryRepository(impl: GalleryRepositoryImpl): GalleryRepository
 }

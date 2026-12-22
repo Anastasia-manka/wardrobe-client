@@ -1,5 +1,9 @@
 package com.example.wardrobe_client.presentation.screens.outfits
 
+import com.example.wardrobe_client.presentation.message.toMessageRes
+import com.example.wardrobe_client.domain.usecase.outfit.SaveOutfitPhotoUseCase
+import com.example.wardrobe_client.domain.model.AppError
+import com.example.wardrobe_client.R
 import com.example.wardrobe_client.domain.model.ClothingItem
 import com.example.wardrobe_client.domain.usecase.outfit.GetCachedOutfitsUseCase
 import com.example.wardrobe_client.domain.usecase.clothing.GetCachedClothingItemsUseCase
@@ -24,6 +28,7 @@ data class OutfitDetailUiState(
     val outfit: Outfit? = null,
     val isLoading: Boolean = false,
     val isDeleted: Boolean = false,
+    val isSavingPhoto: Boolean = false,
     val error: String? = null
 )
 
@@ -34,6 +39,7 @@ class OutfitDetailViewModel @Inject constructor(
     private val getClothingItemsUseCase: GetClothingItemsUseCase,
     private val getCachedClothingItemsUseCase: GetCachedClothingItemsUseCase,
     private val getCachedOutfitsUseCase: GetCachedOutfitsUseCase,
+    private val saveOutfitPhotoUseCase: SaveOutfitPhotoUseCase,
     savedStateHandle: SavedStateHandle,
     private val messageBus: AppMessageBus
 ) : ViewModel() {
@@ -76,6 +82,26 @@ class OutfitDetailViewModel @Inject constructor(
             outfitItem.copy(imageUrl = found?.imageUrl ?: outfitItem.imageUrl)
         }
     )
+
+    fun savePhoto() {
+        val outfit = _uiState.value.outfit ?: return
+        if (_uiState.value.isSavingPhoto) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isSavingPhoto = true) }
+            saveOutfitPhotoUseCase(outfit.coverUrl)
+                .onSuccess { messageBus.showInfo(R.string.outfit_photo_saved) }
+                .onFailure { error ->
+                    messageBus.showError(
+                        if (error == AppError.NoInternet) error.toMessageRes() else R.string.error_photo_save
+                    )
+                }
+            _uiState.update { it.copy(isSavingPhoto = false) }
+        }
+    }
+
+    fun onStoragePermissionDenied() {
+        messageBus.showError(R.string.error_storage_permission)
+    }
 
     fun deleteOutfit() {
         viewModelScope.launch {

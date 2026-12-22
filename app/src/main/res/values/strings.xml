@@ -160,4 +160,8 @@
     <string name="error_item_in_use">Вещь используется в нарядах или поездках</string>
     <string name="network_restored">Подключение восстановлено</string>
     <string name="empty_search_query_hint">Попробуйте изменить запрос</string>
+    <string name="outfit_download_photo">Скачать фото</string>
+    <string name="outfit_photo_saved">Фото сохранено в галерею</string>
+    <string name="error_photo_save">Не удалось сохранить фото</string>
+    <string name="error_storage_permission">Разрешите доступ к хранилищу, чтобы сохранить фото</string>
 </resources>

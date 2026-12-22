@@ -1,5 +1,14 @@
 package com.example.wardrobe_client.presentation.screens.outfits
 
+import kotlinx.coroutines.delay
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
+import android.os.Build
+import android.content.pm.PackageManager
+import android.Manifest
+import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.layout.padding
 import com.example.wardrobe_client.presentation.components.toTrimmedImageUrl
@@ -46,6 +55,24 @@ fun OutfitDetailScreen(
     viewModel: OutfitDetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
+    val storagePermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) viewModel.savePhoto() else viewModel.onStoragePermissionDenied()
+    }
+    val onSavePhoto: () -> Unit = {
+        val needsPermission = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
+            ) != PackageManager.PERMISSION_GRANTED
+        if (needsPermission) {
+            storagePermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        } else {
+            viewModel.savePhoto()
+        }
+    }
 
     LaunchedEffect(Unit) {
         viewModel.loadOutfit()
@@ -325,5 +352,74 @@ fun OutfitDetailScreen(
                 Spacer(modifier = Modifier.height(100.dp))
             }
         }
+
+        DownloadPhotoButton(
+            onClick = onSavePhoto,
+            isSaving = uiState.isSavingPhoto,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(horizontal = 24.dp, vertical = 16.dp)
+        )
     }
 }
+
+@Composable
+private fun DownloadPhotoButton(
+    onClick: () -> Unit,
+    isSaving: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val shape = RoundedCornerShape(30.dp)
+    var showSpinner by remember { mutableStateOf(false) }
+    LaunchedEffect(isSaving) {
+        if (isSaving) {
+            delay(SPINNER_DELAY_MS)
+            showSpinner = true
+        } else {
+            showSpinner = false
+        }
+    }
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(56.dp)
+            .clip(shape)
+            .background(Color.White)
+            .border(1.5.dp, ShugaiBluePrimary, shape)
+            .clickable(enabled = !isSaving, onClick = onClick)
+            .padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier.size(24.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            if (showSpinner) {
+                CircularProgressIndicator(
+                    color = ShugaiBluePrimary,
+                    strokeWidth = 2.dp,
+                    modifier = Modifier.size(20.dp)
+                )
+            } else {
+                Icon(
+                    imageVector = Icons.Default.SaveAlt,
+                    contentDescription = null,
+                    tint = ShugaiBluePrimary,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+        }
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = stringResource(R.string.outfit_download_photo),
+            fontFamily = InterFont,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.W400,
+            color = ShugaiBluePrimary
+        )
+    }
+}
+
+private const val SPINNER_DELAY_MS = 300L
