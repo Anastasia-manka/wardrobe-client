@@ -160,4 +160,5 @@
     <string name="error_select_luggage">Choose a luggage type</string>
     <string name="error_item_in_use">This item is used in outfits or trips</string>
     <string name="network_restored">Connection restored</string>
+    <string name="empty_search_query_hint">Try a different search</string>
 </resources>

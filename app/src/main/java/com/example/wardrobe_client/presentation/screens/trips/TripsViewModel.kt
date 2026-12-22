@@ -15,6 +15,8 @@ import javax.inject.Inject
 
 data class TripsUiState(
     val trips: List<Trip> = emptyList(),
+    val filteredTrips: List<Trip> = emptyList(),
+    val searchQuery: String = "",
     val isLoading: Boolean = false,
     val isFirstLoad: Boolean = true,
     val error: String? = null
@@ -36,6 +38,7 @@ class TripsViewModel @Inject constructor(
                 val cached = getCachedTripsUseCase()
                 if (cached.isNotEmpty()) {
                     _uiState.value = _uiState.value.copy(trips = cached)
+                    applySearch()
                 }
             }
             _uiState.value = _uiState.value.copy(
@@ -52,11 +55,33 @@ class TripsViewModel @Inject constructor(
             getTripsUseCase()
                 .onSuccess { trips ->
                     _uiState.value = _uiState.value.copy(isLoading = false, trips = trips)
+                    applySearch()
                 }
                 .onFailure { error ->
                     _uiState.value = _uiState.value.copy(isLoading = false)
                     messageBus.showError(error)
                 }
         }
+    }
+
+    fun onSearchQuery(query: String) {
+        _uiState.value = _uiState.value.copy(searchQuery = query)
+        applySearch()
+    }
+
+    fun resetSearch() {
+        if (_uiState.value.searchQuery.isEmpty()) return
+        onSearchQuery("")
+    }
+
+    private fun applySearch() {
+        val state = _uiState.value
+        val query = state.searchQuery.trim().lowercase()
+        val filtered = if (query.isEmpty()) {
+            state.trips
+        } else {
+            state.trips.filter { it.name.lowercase().contains(query) }
+        }
+        _uiState.value = state.copy(filteredTrips = filtered)
     }
 }

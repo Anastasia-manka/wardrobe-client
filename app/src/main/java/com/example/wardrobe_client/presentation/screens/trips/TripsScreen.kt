@@ -1,5 +1,9 @@
 package com.example.wardrobe_client.presentation.screens.trips
 
+import com.example.wardrobe_client.presentation.navigation.bottomNavItems
+import com.example.wardrobe_client.presentation.components.clearFocusOnTap
+import com.example.wardrobe_client.presentation.components.SearchField
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -72,7 +76,20 @@ fun TripsScreen(
         viewModel.refresh()
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    DisposableEffect(Unit) {
+        onDispose {
+            val tabRoutes = bottomNavItems.map { it.route }
+            if (navController.currentDestination?.route in tabRoutes) {
+                viewModel.resetSearch()
+            }
+        }
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .clearFocusOnTap()
+    ) {
         Image(
             painter = painterResource(R.drawable.ic_flowers_3),
             contentDescription = null,
@@ -94,7 +111,17 @@ fun TripsScreen(
                 color = ShugaiBluePrimary,
                 textAlign = TextAlign.Center
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(16.dp))
+
+            SearchField(
+                value = uiState.searchQuery,
+                onValueChange = viewModel::onSearchQuery,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
 
             Box(modifier = Modifier.fillMaxSize()) {
                 when {
@@ -108,18 +135,23 @@ fun TripsScreen(
                     uiState.trips.isEmpty() -> {
                         EmptyState(
                             title = stringResource(R.string.trips_empty),
-                            hint = stringResource(R.string.trips_empty_hint),
-                            modifier = Modifier.padding(top = 85.dp)
+                            hint = stringResource(R.string.trips_empty_hint)
+                        )
+                    }
+                    uiState.filteredTrips.isEmpty() -> {
+                        EmptyState(
+                            title = stringResource(R.string.empty_search_title),
+                            hint = stringResource(R.string.empty_search_query_hint)
                         )
                     }
                     else -> {
                         LazyColumn(
                             contentPadding = PaddingValues(
-                                start = 24.dp, end = 24.dp, top = 16.dp, bottom = 100.dp
+                                start = 24.dp, end = 24.dp, bottom = 100.dp
                             ),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            items(uiState.trips) { trip ->
+                            items(uiState.filteredTrips, key = { it.id }) { trip ->
                                 TripCard(
                                     trip = trip,
                                     onClick = {
