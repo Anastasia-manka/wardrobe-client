@@ -37,14 +37,23 @@ class ReferenceRepositoryImpl @Inject constructor(
         } ?: fetchFromNetwork()
     }
 
+    @Volatile
+    private var sessionGeneration = 0
+
     fun clearMemoryCache() {
+        sessionGeneration++
         memoryCache = null
     }
 
     private suspend fun fetchFromNetwork(): References {
+        val generation = sessionGeneration
         val dto = referenceApi.getReferences()
-        referencesDao.insert(ReferencesEntity(json = json.encodeToString(dto)))
-        return dto.toDomain().also { memoryCache = it }
+        val references = dto.toDomain()
+        if (generation == sessionGeneration) {
+            referencesDao.insert(ReferencesEntity(json = json.encodeToString(dto)))
+            memoryCache = references
+        }
+        return references
     }
 
     private suspend fun readFromDatabase(): References? = try {

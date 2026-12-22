@@ -1,5 +1,6 @@
 package com.example.wardrobe_client.data.repository
 
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import com.example.wardrobe_client.data.local.WardrobeDatabase
@@ -37,19 +38,23 @@ class AuthRepositoryImpl @Inject constructor(
         gender: String,
         password: String
     ): Result<String> = safeCall {
-        try {
+        val token = try {
             authApi.register(RegisterRequestDto(email, name, gender, password)).token
         } catch (e: HttpException) {
             throw if (e.isEmailTaken()) AppError.EmailTaken else e
         }
+        clearSession()
+        token
     }
 
     override suspend fun login(email: String, password: String): Result<String> = safeCall {
-        try {
+        val token = try {
             authApi.login(LoginRequestDto(email, password)).token
         } catch (e: HttpException) {
             throw if (e.code() in INVALID_CREDENTIALS_CODES) AppError.InvalidCredentials else e
         }
+        clearSession()
+        token
     }
 
     private fun HttpException.isEmailTaken(): Boolean {
@@ -76,10 +81,12 @@ class AuthRepositoryImpl @Inject constructor(
     }
 
     override suspend fun clearSession() {
-        dataStore.edit { it.clear() }
-        referenceRepository.clearMemoryCache()
-        withContext(Dispatchers.IO) {
-            database.clearAllTables()
+        withContext(NonCancellable) {
+            dataStore.edit { it.clear() }
+            referenceRepository.clearMemoryCache()
+            withContext(Dispatchers.IO) {
+                database.clearAllTables()
+            }
         }
     }
 }
