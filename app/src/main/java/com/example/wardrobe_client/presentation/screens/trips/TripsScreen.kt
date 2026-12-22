@@ -1,5 +1,6 @@
 package com.example.wardrobe_client.presentation.screens.trips
 
+import androidx.compose.material.icons.outlined.Airlines
 import com.example.wardrobe_client.presentation.navigation.bottomNavItems
 import com.example.wardrobe_client.presentation.components.clearFocusOnTap
 import com.example.wardrobe_client.presentation.components.SearchField
@@ -49,7 +50,6 @@ import com.example.wardrobe_client.presentation.theme.ShugaiBluePrimary
 import com.example.wardrobe_client.presentation.theme.ShugaiTextPrimary
 import com.example.wardrobe_client.presentation.theme.ShugaiTextSecondary
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Work
 import androidx.navigation.NavHostController
 import com.example.wardrobe_client.presentation.navigation.Screen
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -191,7 +191,7 @@ private fun TripCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Default.Work,
+                    imageVector = Icons.Outlined.Airlines,
                     contentDescription = null,
                     modifier = Modifier.size(24.dp),
                     tint = ShugaiBluePrimary

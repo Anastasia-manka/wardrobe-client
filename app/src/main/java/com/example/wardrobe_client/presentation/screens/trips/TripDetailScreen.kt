@@ -1,6 +1,7 @@
 package com.example.wardrobe_client.presentation.screens.trips
 
 
+import androidx.compose.material.icons.outlined.Airlines
 import com.example.wardrobe_client.presentation.components.toTrimmedImageUrl
 import com.example.wardrobe_client.presentation.theme.ShugaiItemBackground
 import com.example.wardrobe_client.presentation.components.RoundIconButton
@@ -32,7 +33,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Work
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -125,7 +125,7 @@ fun TripDetailScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Work,
+                            imageVector = Icons.Outlined.Airlines,
                             contentDescription = null,
                             tint = ShugaiBluePrimary,
                             modifier = Modifier.size(24.dp)
