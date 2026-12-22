@@ -1,5 +1,8 @@
 package com.example.wardrobe_client.presentation.screens.outfits
 
+import androidx.compose.ui.draw.alpha
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.ui.geometry.Size
 import androidx.compose.foundation.layout.padding
 import com.example.wardrobe_client.presentation.components.toTrimmedImageUrl
 import com.example.wardrobe_client.presentation.theme.ShugaiItemBackground
@@ -54,6 +57,7 @@ fun OutfitEditorScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var canvasSize by remember { mutableStateOf(Offset(1f, 1f)) }
+    val aspectRatios = remember { mutableStateMapOf<String, Float>() }
     var showStylePicker by remember { mutableStateOf(false) }
     var captureCanvas by remember { mutableStateOf(false) }
 
@@ -103,7 +107,10 @@ fun OutfitEditorScreen(
                 val density = LocalDensity.current
                 uiState.canvasItems.forEachIndexed { index, canvasItem ->
                     val currentItem by rememberUpdatedState(canvasItem)
-                    val itemSizePx = canvasSize.x * OUTFIT_ITEM_SIZE_RATIO * canvasItem.scale
+                    val itemId = canvasItem.clothingItem.id
+                    val longSide = canvasSize.x * OUTFIT_ITEM_SIZE_RATIO * canvasItem.scale
+                    val itemSize = fittedItemSize(longSide, aspectRatios[itemId] ?: 1f)
+                    val isMeasured = aspectRatios[itemId] != null
 
                     Box(
                         modifier = Modifier
@@ -113,17 +120,23 @@ fun OutfitEditorScreen(
                                     (canvasItem.y * canvasSize.y).roundToInt()
                                 )
                             }
-                            .size(with(density) { itemSizePx.toDp() })
+                            .alpha(if (isMeasured) 1f else 0f)
+                            .size(
+                                width = with(density) { itemSize.width.toDp() },
+                                height = with(density) { itemSize.height.toDp() }
+                            )
                             .pointerInput(index) {
                                 detectTransformGestures { _, pan, zoom, _ ->
                                     val item = currentItem
                                     val newScale = (item.scale * zoom).coerceIn(0.3f, 3f)
-                                    val size = canvasSize.x * OUTFIT_ITEM_SIZE_RATIO * newScale
-                                    val overflow = size * OUTFIT_ITEM_OVERFLOW_RATIO
+                                    val size = fittedItemSize(
+                                        canvasSize.x * OUTFIT_ITEM_SIZE_RATIO * newScale,
+                                        aspectRatios[item.clothingItem.id] ?: 1f
+                                    )
                                     val newX = (item.x * canvasSize.x + pan.x)
-                                        .coerceIn(-overflow, (canvasSize.x - size + overflow).coerceAtLeast(-overflow))
+                                        .coerceIn(0f, (canvasSize.x - size.width).coerceAtLeast(0f))
                                     val newY = (item.y * canvasSize.y + pan.y)
-                                        .coerceIn(-overflow, (canvasSize.y - size + overflow).coerceAtLeast(-overflow))
+                                        .coerceIn(0f, (canvasSize.y - size.height).coerceAtLeast(0f))
                                     viewModel.updateItemTransform(
                                         index,
                                         newX / canvasSize.x,
@@ -137,20 +150,37 @@ fun OutfitEditorScreen(
                             model = canvasItem.clothingItem.imageUrl.toTrimmedImageUrl(),
                             contentDescription = null,
                             contentScale = ContentScale.Fit,
+                            onSuccess = { state ->
+                                val intrinsic = state.painter.intrinsicSize
+                                if (intrinsic.width > 0f && intrinsic.height > 0f) {
+                                    aspectRatios[itemId] = intrinsic.width / intrinsic.height
+                                }
+                            },
                             modifier = Modifier.fillMaxSize()
                         )
-                        Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier
-                                .size(20.dp)
-                                .align(Alignment.TopEnd)
-                                .clip(CircleShape)
-                                .background(ShugaiBluePrimary, RoundedCornerShape(10.dp))
-                                .clickable { viewModel.removeItemFromCanvas(index) }
-                        )
                     }
+
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier
+                            .offset {
+                                val itemLeft = canvasItem.x * canvasSize.x
+                                val itemTop = canvasItem.y * canvasSize.y
+                                val frameRight = itemLeft + itemSize.width / 2f + longSide / 2f
+                                val frameTop = itemTop + itemSize.height / 2f - longSide / 2f
+                                IntOffset(
+                                    (frameRight - REMOVE_BUTTON_SIZE.toPx()).roundToInt(),
+                                    frameTop.roundToInt()
+                                )
+                            }
+                            .alpha(if (isMeasured) 1f else 0f)
+                            .size(REMOVE_BUTTON_SIZE)
+                            .clip(CircleShape)
+                            .background(ShugaiBluePrimary, RoundedCornerShape(10.dp))
+                            .clickable { viewModel.removeItemFromCanvas(index) }
+                    )
                 }
             }
 
@@ -174,6 +204,12 @@ fun OutfitEditorScreen(
                             model = item.imageUrl.toTrimmedImageUrl(),
                             contentDescription = item.categoryName,
                             contentScale = ContentScale.Fit,
+                            onSuccess = { state ->
+                                val intrinsic = state.painter.intrinsicSize
+                                if (intrinsic.width > 0f && intrinsic.height > 0f) {
+                                    aspectRatios[item.id] = intrinsic.width / intrinsic.height
+                                }
+                            },
                             modifier = Modifier
                                 .size(72.dp)
                                 .clip(RoundedCornerShape(10.dp))
@@ -282,3 +318,12 @@ fun OutfitEditorScreen(
         )
     }
 }
+
+private fun fittedItemSize(longSide: Float, aspectRatio: Float): Size =
+    if (aspectRatio >= 1f) {
+        Size(longSide, longSide / aspectRatio)
+    } else {
+        Size(longSide * aspectRatio, longSide)
+    }
+
+private val REMOVE_BUTTON_SIZE = 20.dp

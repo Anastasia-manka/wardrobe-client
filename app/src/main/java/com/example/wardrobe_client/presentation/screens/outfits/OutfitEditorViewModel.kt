@@ -273,8 +273,8 @@ class OutfitEditorViewModel @Inject constructor(
                         scaledWidth = (itemSizePx * aspectRatio).toInt().coerceAtLeast(1)
                     }
 
-                    val left = x + (itemSizePx - scaledWidth) / 2f
-                    val top = y + (itemSizePx - scaledHeight) / 2f
+                    val left = x
+                    val top = y
                     val scaled = Bitmap.createScaledBitmap(sourceBitmap, scaledWidth, scaledHeight, true)
                     canvas.drawBitmap(scaled, left, top, null)
                     contentBounds.union(
@@ -321,4 +321,3 @@ class OutfitEditorViewModel @Inject constructor(
 
 private const val COVER_PADDING_RATIO = 0.06f
 const val OUTFIT_ITEM_SIZE_RATIO = 0.26f
-const val OUTFIT_ITEM_OVERFLOW_RATIO = 0.25f
