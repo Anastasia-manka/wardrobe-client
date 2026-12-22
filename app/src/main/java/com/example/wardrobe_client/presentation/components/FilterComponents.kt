@@ -1,5 +1,6 @@
 package com.example.wardrobe_client.presentation.components
 
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -93,11 +94,12 @@ fun SearchField(
                 Text(
                     text = stringResource(R.string.search_placeholder),
                     fontFamily = InterFont,
-                    fontSize = 20.sp,
+                    fontSize = 18.sp,
                     color = ShugaiBluePrimary
                 )
             },
             singleLine = true,
+            textStyle = TextStyle(fontFamily = InterFont, fontSize = 18.sp),
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = Color.Transparent,
                 unfocusedContainerColor = Color.Transparent,

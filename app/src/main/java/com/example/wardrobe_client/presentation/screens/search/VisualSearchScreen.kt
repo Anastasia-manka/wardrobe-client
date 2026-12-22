@@ -130,12 +130,12 @@ fun VisualSearchScreen(
                             imageVector = Icons.Default.Add,
                             contentDescription = null,
                             tint = ShugaiBluePrimary,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(24.dp)
                         )
                         Text(
                             text = stringResource(R.string.visual_search_upload_button),
                             fontFamily = InterFont,
-                            fontSize = 16.sp,
+                            fontSize = 18.sp,
                             color = ShugaiBluePrimary
                         )
                     }
