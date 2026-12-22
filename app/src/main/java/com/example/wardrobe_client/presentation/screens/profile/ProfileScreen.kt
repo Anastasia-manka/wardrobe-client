@@ -216,7 +216,7 @@ fun ProfileScreen(
             Box(
                 modifier = Modifier
                     .size(120.dp)
-                    .offset(y = (-60).dp)
+                    .offset(y = (-77).dp)
                     .border(4.dp, Color(0xFF003A86).copy(alpha = 0.2f), CircleShape)
                     .clip(CircleShape)
                     .background(Color(0xFFE7E5E5))
@@ -237,7 +237,7 @@ fun ProfileScreen(
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = Modifier.offset(y = (-36).dp)
+                modifier = Modifier.offset(y = (-53).dp)
             ) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
