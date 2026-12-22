@@ -83,7 +83,6 @@ fun TripDetailScreen(
         viewModel.loadTrip()
     }
     val context = LocalContext.current
-    var itemsExpanded by remember { mutableStateOf(true) }
     var selectedItem by remember { mutableStateOf<TripItem?>(null) }
 
     LaunchedEffect(uiState.isDeleted) {
@@ -171,76 +170,55 @@ fun TripDetailScreen(
                         }
                     }
 
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 4.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable { itemsExpanded = !itemsExpanded }
-                            .padding(horizontal = 8.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = stringResource(R.string.trip_items_section),
-                            fontFamily = YauzaFont,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.W400,
-                            color = ShugaiBluePrimary
-                        )
-                        Icon(
-                            imageVector = if (itemsExpanded)
-                                Icons.Default.KeyboardArrowUp
-                            else
-                                Icons.Default.KeyboardArrowDown,
-                            contentDescription = null,
-                            tint = ShugaiBluePrimary,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
+                    Text(
+                        text = stringResource(R.string.trip_items_section),
+                        fontFamily = YauzaFont,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.W400,
+                        color = ShugaiBluePrimary,
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp)
+                    )
 
-                    AnimatedVisibility(visible = itemsExpanded) {
-                        if (trip.items.isEmpty()) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(24.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.trip_items_empty),
-                                    fontFamily = InterFont,
-                                    fontSize = 16.sp,
-                                    color = ShugaiTextSecondary
+                    if (trip.items.isEmpty()) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(24.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = stringResource(R.string.trip_items_empty),
+                                fontFamily = InterFont,
+                                fontSize = 16.sp,
+                                color = ShugaiTextSecondary
+                            )
+                        }
+                    } else {
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(2),
+                            contentPadding = PaddingValues(
+                                start = 24.dp,
+                                end = 24.dp,
+                                top = 8.dp,
+                                bottom = 24.dp
+                            ),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                            modifier = Modifier.height(
+                                ((trip.items.size / 2 + trip.items.size % 2) * 217 + 32).dp
+                            )
+                        ) {
+                            items(trip.items) { item ->
+                                TripDetailItemCard(
+                                    item = item,
+                                    onClick = { selectedItem = item },
+                                    onPackedToggle = {
+                                        viewModel.updatePackingStatus(
+                                            item.itemId,
+                                            !item.isPacked
+                                        )
+                                    }
                                 )
-                            }
-                        } else {
-                            LazyVerticalGrid(
-                                columns = GridCells.Fixed(2),
-                                contentPadding = PaddingValues(
-                                    start = 24.dp,
-                                    end = 24.dp,
-                                    top = 8.dp,
-                                    bottom = 24.dp
-                                ),
-                                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(16.dp),
-                                modifier = Modifier.height(
-                                    ((trip.items.size / 2 + trip.items.size % 2) * 217 + 32).dp
-                                )
-                            ) {
-                                items(trip.items) { item ->
-                                    TripDetailItemCard(
-                                        item = item,
-                                        onClick = { selectedItem = item },
-                                        onPackedToggle = {
-                                            viewModel.updatePackingStatus(
-                                                item.itemId,
-                                                !item.isPacked
-                                            )
-                                        }
-                                    )
-                                }
                             }
                         }
                     }
