@@ -76,7 +76,7 @@ class AuthRepositoryImpl @Inject constructor(
     }
 
     override suspend fun clearSession() {
-        clearToken()
+        dataStore.edit { it.clear() }
         referenceRepository.clearMemoryCache()
         withContext(Dispatchers.IO) {
             database.clearAllTables()

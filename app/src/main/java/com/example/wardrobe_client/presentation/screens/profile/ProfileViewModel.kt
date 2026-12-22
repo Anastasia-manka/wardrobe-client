@@ -1,5 +1,6 @@
 package com.example.wardrobe_client.presentation.screens.profile
 
+import com.example.wardrobe_client.domain.usecase.profile.GetCachedProfileUseCase
 import com.example.wardrobe_client.presentation.message.AppMessageBus
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -27,6 +28,7 @@ data class ProfileUiState(
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val getProfileUseCase: GetProfileUseCase,
+    private val getCachedProfileUseCase: GetCachedProfileUseCase,
     private val updateProfileUseCase: UpdateProfileUseCase,
     private val logoutUseCase: LogoutUseCase,
     private val deleteAccountUseCase: DeleteAccountUseCase,
@@ -42,14 +44,20 @@ class ProfileViewModel @Inject constructor(
 
     fun loadProfile() {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true)
+            if (_uiState.value.user == null) {
+                getCachedProfileUseCase()?.let { cached ->
+                    _uiState.value = _uiState.value.copy(user = cached)
+                }
+            }
+            _uiState.value = _uiState.value.copy(isLoading = _uiState.value.user == null)
             getProfileUseCase()
                 .onSuccess { user ->
                     _uiState.value = _uiState.value.copy(isLoading = false, user = user)
                 }
                 .onFailure { error ->
+                    val hasData = _uiState.value.user != null
                     _uiState.value = _uiState.value.copy(isLoading = false)
-                    messageBus.showError(error)
+                    if (!hasData) messageBus.showError(error)
                 }
         }
     }
