@@ -1,6 +1,6 @@
 package com.example.wardrobe_client.presentation.screens.clothing
 
-import com.example.wardrobe_client.presentation.components.keyedBy
+import com.example.wardrobe_client.presentation.components.ListContentState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.Crossfade
 import com.example.wardrobe_client.presentation.navigation.bottomNavItems
@@ -126,19 +126,29 @@ fun ClothingScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
+            val listContent = ListContentState(
+                isFirstLoad = uiState.isFirstLoad,
+                isLoading = uiState.isLoading,
+                items = uiState.filteredItems,
+                filterKey = listOf(
+                    uiState.searchQuery,
+                    uiState.selectedCategoryId,
+                    uiState.selectedSeasonId,
+                    uiState.selectedColorId,
+                    uiState.selectedMaterialId,
+                    uiState.selectedLabelId
+                )
+            )
             Crossfade(
-                targetState = Triple(
-                    uiState.isFirstLoad,
-                    uiState.isLoading,
-                    uiState.filteredItems.keyedBy { "${it.id}|${it.imageUrl}" }
-                ),
+                targetState = listContent,
                 animationSpec = tween(durationMillis = 250),
                 modifier = Modifier.fillMaxSize(),
                 label = "clothing_list"
             ) { state ->
+                val shownItems = if (state == listContent) listContent.items else state.items
                 when {
-                    state.first -> Unit
-                    state.second -> {
+                    state.isFirstLoad -> Unit
+                    state.isLoading -> {
                         Box(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center
@@ -149,7 +159,7 @@ fun ClothingScreen(
                         }
                     }
 
-                    state.third.items.isEmpty() -> {
+                    shownItems.isEmpty() -> {
                         val isFiltering = uiState.searchQuery.isNotBlank() ||
                             uiState.selectedCategoryId != null ||
                             uiState.selectedSeasonId != null ||
@@ -181,7 +191,7 @@ fun ClothingScreen(
                             verticalArrangement = Arrangement.spacedBy(16.dp),
                             modifier = Modifier.fillMaxSize()
                         ) {
-                            items(state.third.items) { item ->
+                            items(shownItems, key = { it.id }) { item ->
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()

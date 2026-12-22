@@ -1,5 +1,6 @@
 package com.example.wardrobe_client.data.local.dao
 
+import androidx.room.Upsert
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -18,7 +19,7 @@ interface ClothingItemDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(items: List<ClothingItemEntity>)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insert(item: ClothingItemEntity)
 
     @Query("DELETE FROM clothing_items WHERE id = :id")

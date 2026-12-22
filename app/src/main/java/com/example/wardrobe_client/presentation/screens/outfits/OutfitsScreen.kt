@@ -1,7 +1,7 @@
 package com.example.wardrobe_client.presentation.screens.outfits
 
 
-import com.example.wardrobe_client.presentation.components.keyedBy
+import com.example.wardrobe_client.presentation.components.ListContentState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.Crossfade
 import com.example.wardrobe_client.presentation.navigation.bottomNavItems
@@ -110,19 +110,22 @@ fun OutfitsScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
+            val listContent = ListContentState(
+                isFirstLoad = uiState.isFirstLoad,
+                isLoading = uiState.isLoading,
+                items = uiState.filteredOutfits,
+                filterKey = listOf(uiState.searchQuery, uiState.selectedStyleId)
+            )
             Crossfade(
-                targetState = Triple(
-                    uiState.isFirstLoad,
-                    uiState.isLoading,
-                    uiState.filteredOutfits.keyedBy { "${it.id}|${it.coverUrl}" }
-                ),
+                targetState = listContent,
                 animationSpec = tween(durationMillis = 250),
                 modifier = Modifier.fillMaxSize(),
                 label = "outfits_list"
             ) { state ->
+                val shownItems = if (state == listContent) listContent.items else state.items
                 when {
-                    state.first -> Unit
-                    state.second -> {
+                    state.isFirstLoad -> Unit
+                    state.isLoading -> {
                         Box(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center
@@ -130,7 +133,7 @@ fun OutfitsScreen(
                             CircularProgressIndicator(color = ShugaiBluePrimary)
                         }
                     }
-                    state.third.items.isEmpty() -> {
+                    shownItems.isEmpty() -> {
                         if (uiState.outfits.isEmpty()) {
                             EmptyState(
                                 title = stringResource(R.string.outfits_empty),
@@ -155,7 +158,7 @@ fun OutfitsScreen(
                             verticalArrangement = Arrangement.spacedBy(16.dp),
                             modifier = Modifier.fillMaxSize()
                         ) {
-                            items(state.third.items) { outfit ->
+                            items(shownItems, key = { it.id }) { outfit ->
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
